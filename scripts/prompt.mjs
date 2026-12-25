@@ -29,6 +29,10 @@ if (command === 'list') {
   if (text === prompts.find(x => x.id === p.basedOn)?.text) stop(`${id} is still the same as ${p.basedOn}. Change prompt.txt first.`);
   if (p.basedOn && !about.changes?.length) stop(`Say what changed: add a line or two under "changes" in prompts/${id}/about.json.`);
   save(id, { ...about, released: new Date().toISOString().slice(0, 10), sha256: sha256(text) });
+  for (const form of ['design', 'prompt']) { // GitHub's own forms suggest the newest version too
+    const file = join(ROOT, `.github/ISSUE_TEMPLATE/${form}.yml`);
+    if (existsSync(file)) writeFileSync(file, readFileSync(file, 'utf8').replace(/^( +value: )v[\d.]+$/m, `$1${id}`));
+  }
   console.log(`Released ${id}. Its text is locked now. Next: run it with your models, then add the results with npm run add.`);
 } else {
   stop('Use one of: npm run prompt, npm run prompt -- new, npm run prompt -- release v2');
