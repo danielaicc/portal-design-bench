@@ -1,0 +1,25 @@
+{
+  "by": "Test reviewer",
+  "github": null,
+  "prompt": "v1",
+  "scores": {
+    "v1-opus-5.6-low": {
+      "visual": 3,
+      "motion": 3,
+      "ux": 3,
+      "note": "a test, taken down right after",
+      "date": "2026-12-25",
+      "issue": 1
+    }
+  },
+  "picks": [
+    {
+      "better": "v1-astra-6.3-high",
+      "than": "v1-opus-5.6-low",
+      "note": "a test pick",
+      "date": "2026-12-25",
+      "issue": 1
+    }
+  ],
+  "notes": {}
+}
