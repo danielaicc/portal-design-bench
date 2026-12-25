@@ -1,0 +1,27 @@
+name: Improve the prompt
+description: Suggest a change to test in the next version.
+title: "Prompt: "
+labels: [prompt idea]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Prompt version
+      description: The version you would change.
+      value: v1
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What would you change?
+      description: Quote the lines, and write what they should say instead.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What should get better?
+      description: This is what the next round gets checked against.
+    validations:
+      required: true

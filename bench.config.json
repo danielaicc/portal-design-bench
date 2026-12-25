@@ -1,0 +1,26 @@
+{
+  "title": "Portal design bench",
+  "repo": "danielaicc/portal-design-bench",
+  "criteria": [
+    { "id": "visual", "name": "Visual", "ask": "Does it look considered, or like a template?" },
+    { "id": "motion", "name": "Motion", "ask": "Do the transitions feel right?" },
+    { "id": "ux", "name": "UX", "ask": "Is it easy to find things and get them done?" }
+  ],
+  "families": [
+    { "id": "opus", "match": "opus", "shape": "square" },
+    { "id": "fable", "match": "fable", "shape": "circle" },
+    { "id": "sonnet", "match": "sonnet", "shape": "diamond" },
+    { "id": "astra", "match": "astra", "shape": "triangle" }
+  ],
+  "efforts": ["low", "light", "medium", "high", "xhigh", "max"],
+  "reviewsNeedApproval": false,
+  "caseStudies": [
+    {
+      "id": "2026-12-claude",
+      "prompt": "v1",
+      "title": "The first 15, up close",
+      "text": "Three Claude models, five effort settings each, one reviewer. Opus 5.6 at medium effort tied the same model at max effort on a tenth of the tokens.",
+      "designs": ["v1-opus-5.6-medium", "v1-opus-5.6-max"]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+name: Send a review
+description: Scores, picks or notes. The voting page fills this in for you.
+title: Review
+labels: [review]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The easy way is to [vote on the site](https://danielaicc.github.io/portal-design-bench/vote.html). It writes the lines below for you.
+        This shows up in public under your GitHub name. Edit the issue later to change your votes.
+  - type: textarea
+    id: review
+    attributes:
+      label: Review
+      description: |
+        One item per line. Scores are visual, motion and UX, from 1 to 5. Anything after | is an optional note.
+        `score v1-opus-5.6-max 4 4 4 | why`, `pick v1-opus-5.6-max over v1-opus-5.6-low | why`, `tie v1-opus-5.6-max with v1-opus-5.6-low` or `note v1-opus-5.6-max | what you think`
+      render: text
+    validations:
+      required: true

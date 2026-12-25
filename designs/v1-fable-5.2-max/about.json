@@ -1,0 +1,12 @@
+{
+  "id": "v1-fable-5.2-max",
+  "prompt": "v1",
+  "model": "Fable 5.2",
+  "effort": "max",
+  "madeWith": "Claude Code",
+  "outputTokens": 237086,
+  "made": "2026-12-24",
+  "addedBy": "danielaicc",
+  "caseStudy": "2026-12-claude",
+  "caseStudyLetter": "E"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "v1",
+  "released": "2026-12-23",
+  "basedOn": null,
+  "summary": "One company portal with three views, fixed sample data and an open visual direction.",
+  "changes": [],
+  "mustInclude": [
+    "Meridian",
+    "Maya Chen",
+    "Operations",
+    "REQ-204",
+    "REQ-203",
+    "REQ-202",
+    "REQ-201",
+    "REQ-200",
+    "Devon Brooks",
+    "Priya Nair",
+    "Samir Patel",
+    "Hannah Ortiz",
+    "Lucas Meyer",
+    "Tessa Kim",
+    "prefers-reduced-motion"
+  ],
+  "lines": [
+    380,
+    520
+  ],
+  "sha256": "a3ae5699795b125799035da350906b7e6e842b869ef3fa5a03fcedcd0c758557"
+}

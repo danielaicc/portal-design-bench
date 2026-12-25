@@ -1,0 +1,61 @@
+name: Add a design
+description: Send in an HTML file that an AI model made from the prompt.
+title: "Design: "
+labels: [design]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The easy way is to [check your file on the site](https://danielaicc.github.io/portal-design-bench/add.html) first. It fills in the details here for you.
+  - type: input
+    id: version
+    attributes:
+      label: Prompt version
+      value: v1
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      placeholder: Opus 5.6
+    validations:
+      required: true
+  - type: input
+    id: effort
+    attributes:
+      label: Effort or setting
+      placeholder: high
+  - type: input
+    id: tool
+    attributes:
+      label: Made with
+      description: The app or tool you ran it in.
+      placeholder: Claude Code
+  - type: input
+    id: tokens
+    attributes:
+      label: Output tokens
+      placeholder: "24424"
+  - type: input
+    id: credit
+    attributes:
+      label: Name to credit
+      description: Leave it empty to use your GitHub name.
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Before you submit
+      options:
+        - label: This is the model's first answer to the prompt, word for word, and I didn't edit it.
+          required: true
+        - label: I can share this file, and it may be published here under the MIT license.
+          required: true
+  - type: textarea
+    id: html
+    attributes:
+      label: HTML
+      description: Paste the whole file, from <!DOCTYPE html> to </html>. Up to 60,000 characters.
+      render: html
+    validations:
+      required: true

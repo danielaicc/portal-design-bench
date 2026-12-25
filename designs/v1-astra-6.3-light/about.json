@@ -1,0 +1,10 @@
+{
+  "id": "v1-astra-6.3-light",
+  "prompt": "v1",
+  "model": "Astra 6.3",
+  "effort": "light",
+  "madeWith": null,
+  "outputTokens": null,
+  "made": "2026-12-23",
+  "addedBy": "danielaicc"
+}

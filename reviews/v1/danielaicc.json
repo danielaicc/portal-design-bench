@@ -1,0 +1,114 @@
+{
+  "by": "danielaicc",
+  "github": "danielaicc",
+  "prompt": "v1",
+  "scores": {
+    "v1-fable-5.2-high": {
+      "visual": 2,
+      "motion": 3,
+      "ux": 3,
+      "note": "bland, sloppy components",
+      "date": "2026-12-25"
+    },
+    "v1-fable-5.2-low": {
+      "visual": 3,
+      "motion": 3,
+      "ux": 3,
+      "note": "sloppy components",
+      "date": "2026-12-25"
+    },
+    "v1-fable-5.2-max": {
+      "visual": 2,
+      "motion": 3,
+      "ux": 3,
+      "note": "sloppy",
+      "date": "2026-12-25"
+    },
+    "v1-fable-5.2-medium": {
+      "visual": 3,
+      "motion": 3,
+      "ux": 3,
+      "note": "typeset ugly, interesting",
+      "date": "2026-12-25"
+    },
+    "v1-fable-5.2-xhigh": {
+      "visual": 3,
+      "motion": 3,
+      "ux": 2,
+      "note": "layout issues resizing",
+      "date": "2026-12-25"
+    },
+    "v1-opus-5.6-high": {
+      "visual": 3,
+      "motion": 3,
+      "ux": 4,
+      "note": "more unique, some nice extra touches, still has slop",
+      "date": "2026-12-25"
+    },
+    "v1-opus-5.6-low": {
+      "visual": 3,
+      "motion": 3,
+      "ux": 3,
+      "note": "better elements than pure slop",
+      "date": "2026-12-25"
+    },
+    "v1-opus-5.6-max": {
+      "visual": 4,
+      "motion": 4,
+      "ux": 4,
+      "note": "nicer feel, better data viz, text heavy, much more unique, less sloppy",
+      "date": "2026-12-25"
+    },
+    "v1-opus-5.6-medium": {
+      "visual": 4,
+      "motion": 4,
+      "ux": 4,
+      "note": "original look and feel, has actionable items, still has slop elements",
+      "date": "2026-12-25"
+    },
+    "v1-opus-5.6-xhigh": {
+      "visual": 3,
+      "motion": 4,
+      "ux": 4,
+      "note": "more humanistic feel/text, less sloppy than most others",
+      "date": "2026-12-25"
+    },
+    "v1-sonnet-5.6-high": {
+      "visual": 3,
+      "motion": 4,
+      "ux": 4,
+      "note": "good motion feel, still feels sloppy/unoriginal",
+      "date": "2026-12-25"
+    },
+    "v1-sonnet-5.6-low": {
+      "visual": 2,
+      "motion": 1,
+      "ux": 2,
+      "note": "Slop",
+      "date": "2026-12-25"
+    },
+    "v1-sonnet-5.6-max": {
+      "visual": 3,
+      "motion": 3,
+      "ux": 4,
+      "note": "nicer feel, better data viz, text heavy, sloppy components",
+      "date": "2026-12-25"
+    },
+    "v1-sonnet-5.6-medium": {
+      "visual": 3,
+      "motion": 2,
+      "ux": 2,
+      "note": "new colors on top of pure slop",
+      "date": "2026-12-25"
+    },
+    "v1-sonnet-5.6-xhigh": {
+      "visual": 2,
+      "motion": 3,
+      "ux": 3,
+      "note": "decent, but not unique, sloppy components",
+      "date": "2026-12-25"
+    }
+  },
+  "picks": [],
+  "notes": {}
+}

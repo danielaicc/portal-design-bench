@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The first 15 designs, up close · Portal design bench</title>
+<meta name="description" content="Fifteen versions of the same company portal, made by three Claude models at five effort settings and scored blind by one reviewer.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src data: blob:; frame-src about:">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#e6e6e6;--lift:#f1f1f1;--ink:#121212;--ink2:#4c4c4c;--rule:#b4b4b4;--hair:#cbcbcb;--track:#c6c6c6;--opus:#d43d0c;--fable:#00806b;--sonnet:#4a48d6;--on:#fff;--focus:#0b57d0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#171717;--lift:#232323;--ink:#f1f1f1;--ink2:#b0b0b0;--rule:#4b4b4b;--hair:#343434;--track:#424242;--opus:#f2683a;--fable:#1fa98f;--sonnet:#8583f5;--on:#111;--focus:#8ab4ff}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#171717;--lift:#232323;--ink:#f1f1f1;--ink2:#b0b0b0;--rule:#4b4b4b;--hair:#343434;--track:#424242;--opus:#f2683a;--fable:#1fa98f;--sonnet:#8583f5;--on:#111;--focus:#8ab4ff}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.wrap{max-width:1288px;margin-inline:auto;padding-inline:24px}
+h1,h2,h3{font-weight:640;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(31px,3.75vw,50px);line-height:1.08;font-stretch:116%;letter-spacing:-.022em}
+h2{font-size:clamp(25px,2.5vw,34px);line-height:1.15;font-stretch:112%}
+h3{font-size:22px;line-height:1.2;font-stretch:108%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.opus{--c:var(--opus)}.fable{--c:var(--fable)}.sonnet{--c:var(--sonnet)}
+.b{--z:28px;display:inline-grid;place-items:center;flex:none;width:var(--z);height:var(--z);background:var(--c);color:var(--on);font-weight:700;font-size:calc(var(--z)*.54);line-height:1;letter-spacing:0}
+.b.fable{border-radius:50%}
+.b.sonnet{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);transform:scale(1.2);font-size:calc(var(--z)*.45)}
+.crop{display:block;overflow:hidden;aspect-ratio:16/10;background:var(--track)}
+.crop img{width:calc(600% + 12px);max-width:none;height:100%;transform:translateX(calc(var(--k)*-16.66667% - 1px))}
+.pcrop{aspect-ratio:390/844}
+.pcrop img{width:calc(400% + 8px);transform:translateX(calc(var(--k)*-25% - 1px))}
+.seg{display:block;width:68px;height:6px;background:linear-gradient(90deg,var(--ink) calc(var(--n)*20%),var(--track) 0);-webkit-mask:repeating-linear-gradient(90deg,#000 0 12px,#0000 12px 14px);mask:repeating-linear-gradient(90deg,#000 0 12px,#0000 12px 14px)}
+.shot{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:zoom-in}
+.shot img,.shot .crop,.wcells .crop,.th .crop{transition:opacity .15s}
+@media (hover:hover){.shot:hover img,.wcells a:hover img,.th a:hover img{opacity:.86}}
+.cap{display:block;margin-top:8px;font-size:15px;line-height:1.35;color:var(--ink2)}
+.cap b{color:var(--ink);font-weight:600}
+.btn{min-height:44px;padding:0 18px;border:0;background:var(--ink);color:var(--bg);font-weight:600;font-size:16px;white-space:nowrap}
+.btn:hover{background:var(--ink2)}
+
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 32px;padding-block:14px 0}
+.top p{font-weight:640;font-stretch:108%}
+.top nav{display:flex;gap:24px;font-size:16px}
+.jump{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:8px;font-size:16px;font-weight:600}.jump a{display:inline-flex;align-items:center;min-height:44px}
+.top nav a,.toplink{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.top nav a:hover,.toplink:hover{text-decoration:underline}
+.hero{padding-block:34px 0}
+.hero h1{max-width:23em}
+.stand{max-width:47em;margin-top:18px;font-size:19px;line-height:1.45;color:var(--ink2);text-wrap:pretty}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:32px}
+.pair figcaption{display:grid;grid-template-columns:auto 1fr auto;gap:0 14px;align-items:center;margin-top:16px}
+.pair .b.opus{align-self:center}
+.hf{display:grid;line-height:1.3}.hf b{font-weight:640;font-stretch:108%;font-size:20px}.hf span{color:var(--ink2);font-size:16px}
+.ha{font-size:44px;line-height:1;font-weight:600;font-stretch:108%;letter-spacing:-.02em}
+.ht{grid-column:1/-1;margin-top:16px;font-size:16px;color:var(--ink2)}
+.ht i,.tk i{display:block;height:8px;background:linear-gradient(90deg,var(--ink) var(--w),var(--track) 0);margin-bottom:8px}
+
+.sec{margin-top:clamp(84px,9vw,132px);scroll-margin-top:12px}
+.head{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:14px 56px;border-top:2px solid var(--ink);padding-top:20px;margin-bottom:34px}
+.head p{color:var(--ink2);text-wrap:pretty}
+.head p+p{margin-top:10px}
+
+.sortsel{display:none}
+table{width:100%;border-collapse:collapse}
+thead th{padding:0 14px 0 0;border-bottom:1px solid var(--ink);text-align:left;vertical-align:bottom;font-size:15px;font-weight:600;line-height:1.2}
+thead .pt0{padding-bottom:12px}
+thead button{display:inline-flex;align-items:flex-end;gap:5px;min-height:44px;padding:0 0 12px;border:0;background:none;font-weight:600;text-align:left}
+thead button:hover{text-decoration:underline;text-underline-offset:.25em}
+thead button::after{content:"";width:9px}
+[aria-sort="descending"] button::after{content:"↓";content:"↓" / ""}[aria-sort="ascending"] button::after{content:"↑";content:"↑" / ""}
+tbody td,tbody th{padding:11px 14px 11px 0;border-bottom:1px solid var(--rule);text-align:left;vertical-align:middle;font-weight:400}
+tbody tr:hover{background:var(--lift)}
+.rk{width:52px;font-size:27px;font-weight:600;font-stretch:108%;letter-spacing:-.02em}
+.th{width:130px}.th .crop{width:112px}
+.md a{display:inline-flex;align-items:center;gap:12px;min-height:44px;font-weight:600;white-space:nowrap;text-decoration:none}.md a:hover span+span{text-decoration:underline}
+.ef{white-space:nowrap;padding-right:24px}
+.sc{font-variant-numeric:tabular-nums;font-weight:600}.sc .seg{margin-top:5px}
+tbody .av{font-size:22px;font-weight:640;font-stretch:104%;font-variant-numeric:tabular-nums}
+.tk{font-variant-numeric:tabular-nums;white-space:nowrap}.tk i{width:104px;height:6px;margin:6px 0 0}
+tbody .cm{padding-right:0;font-size:16px;line-height:1.35;color:var(--ink2);min-width:230px;text-wrap:pretty}
+.only-s{display:none}
+
+.wall{display:grid;gap:40px}
+.wrow{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px 24px}
+.wm p{font-size:16px;line-height:1.4;color:var(--ink2)}.wm .wavg{margin:3px 0 10px;color:var(--ink);font-weight:600}
+.wcells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.wcells a{text-decoration:none}
+.wc{display:flex;align-items:center;gap:9px;margin-top:10px;font-size:16px}.wc b{margin-left:auto;font-weight:640;font-variant-numeric:tabular-nums}
+
+.curves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
+.curve figcaption p{margin-top:3px;font-size:16px;color:var(--ink2)}
+.plots{position:relative;padding-left:44px;margin-top:22px}
+.pl{margin-left:-44px;font-size:15px;font-weight:600;line-height:20px}
+.score,.toks{position:relative}.score{height:210px;margin-top:22px}.toks{height:112px;margin-top:20px}.l2{margin-top:26px}
+.gl{position:absolute;left:0;right:0;border-top:1px solid var(--hair)}.gl:last-of-type{border-color:var(--ink2)}
+.gl em{position:absolute;right:calc(100% + 9px);top:-10px;font:400 14px/20px Archivo,"Helvetica Neue",Arial,sans-serif;color:var(--ink2);font-variant-numeric:tabular-nums}
+.score svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.score polyline{fill:none;stroke:var(--c);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.cols{position:absolute;inset:0 0 auto 44px;display:grid;grid-template-columns:repeat(5,1fr)}
+.col{position:relative;display:block;padding-top:42px;text-decoration:none;text-align:center}
+.sp{display:block;position:relative;height:210px}
+.pt{position:absolute;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center}
+.pt::before{content:"";position:absolute;inset:-2px;background:var(--bg)}
+.fable .pt::before{border-radius:50%}.sonnet .pt::before{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);transform:scale(1.24)}
+.pt .b{position:relative}
+.pt em{position:absolute;bottom:calc(100% + 5px);font-style:normal;font-size:15px;line-height:1;color:var(--ink2);font-variant-numeric:tabular-nums}.pt .best{font-weight:700;font-size:17px;color:var(--ink)}
+.tp{display:flex;align-items:flex-end;justify-content:center;height:112px;margin-top:66px}
+.bar{position:relative;display:block;width:24px;min-height:2px;border-radius:4px 4px 0 0;background:var(--ink)}
+.bar em{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);font-style:normal;font-size:15px;line-height:1;font-weight:600}
+.xl{display:block;margin-top:8px;font-size:15px;line-height:20px;color:var(--ink2)}
+.plots::after{content:"";display:block;height:30px}
+.tip{position:absolute;z-index:3;left:50%;top:-6px;transform:translateX(-50%);display:grid;gap:1px;width:max-content;padding:9px 12px;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.35;text-align:left;opacity:0;pointer-events:none;transition:opacity .12s}
+.first .tip{left:0;transform:none}.last .tip{left:auto;right:0;transform:none}.tip b{font-weight:640;font-size:15px}
+.col:focus-visible .tip{opacity:1}
+@media (hover:hover){.col:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}.col:hover .tip{opacity:1}}
+
+.strip{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:24px;background:var(--bg);border-block:1px solid var(--rule)}
+.strip div{display:flex;margin-left:-7px;overflow-x:auto;scrollbar-width:none}
+.strip div::-webkit-scrollbar{display:none}
+.strip a{text-decoration:none;position:relative;display:grid;place-items:center;flex:none;width:44px;height:52px;outline-offset:-3px}
+.strip a[aria-current]::after{content:"";position:absolute;inset:auto 7px 0;height:4px;background:var(--ink)}
+.strip .toplink{width:auto;font-size:16px;padding-inline:4px}
+.keyl{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:14px;padding:0;list-style:none;font-size:16px}.keyl li{display:flex;align-items:center;gap:9px}
+.plate{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px 24px;padding-block:56px 64px;border-bottom:1px solid var(--rule);scroll-margin-top:34px}
+.plate:last-child{border-bottom:0;padding-bottom:0}
+.p-info{display:flex;flex-direction:column;justify-content:space-between;gap:22px}
+.p-h{display:flex;align-items:center;gap:16px}.p-h .sonnet{margin-inline:5px 1px}.p-h p{color:var(--ink2);font-size:16px}
+.p-sc{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-top:22px}
+.p-avg{color:var(--ink2);font-size:16px;line-height:1.2}.p-avg b{display:block;color:var(--ink);font-size:58px;line-height:.95;font-weight:600;font-stretch:108%;letter-spacing:-.03em}
+.p-sc dl{display:grid;gap:5px;font-size:16px;line-height:1.3}.p-sc dl div{display:grid;grid-template-columns:58px 14px 68px;gap:8px;align-items:center}.p-sc dt{color:var(--ink2)}.p-sc dd{font-weight:640;margin:0}
+blockquote{margin-top:20px;font-size:19px;line-height:1.35;text-wrap:pretty}
+.p-act{display:flex;align-items:center;gap:16px;margin-top:20px}.p-act span{white-space:nowrap}.p-act p{font-size:15px;line-height:1.3;color:var(--ink2)}
+.p-ph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.p-rest{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+
+.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 56px}
+.how h3{font-size:19px;margin-bottom:6px}.how p{color:var(--ink2);text-wrap:pretty;max-width:36em}
+details{margin-top:44px;border-block:1px solid var(--rule)}
+summary{display:flex;align-items:center;min-height:56px;font-weight:600;cursor:pointer}summary::before{content:"+";width:26px;font-size:22px;font-weight:400}details[open] summary::before{content:"−"}
+summary::-webkit-details-marker{display:none}
+pre{padding:4px 0 28px;font:400 15px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink2);max-width:82ch}
+.end{height:96px}
+
+dialog{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#1b1b1b;color:#f2f2f2;overscroll-behavior:contain;--focus:#8ab4ff;--ink:#f2f2f2;--bg:#1b1b1b;--opus:#f2683a;--fable:#1fa98f;--sonnet:#8583f5;--on:#111}
+dialog:modal,dialog::backdrop{overscroll-behavior:contain}
+dialog::backdrop{background:#1b1b1b;overflow:hidden}
+dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.v-top{display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:1px solid #3c3c3c}
+.v-top h2{font-size:18px;line-height:1.25}.v-top p{font-size:15px;line-height:1.3;color:#b8b8b8}
+.v-id{margin-right:auto;min-width:0}
+.vb{min-height:44px;padding:0 14px;border:1px solid #6a6a6a;background:none;color:inherit;font-size:16px;font-weight:600;white-space:nowrap}.vb:hover{background:#333}
+.v-stage{overflow:auto;padding:20px;display:grid;justify-items:center;align-items:start;overscroll-behavior:contain}
+.v-stage img{width:min(100%,calc((100dvh - 172px)*1.6));background:#2a2a2a}
+.is-phones img{width:min(100%,1680px);background:none}
+.v-stage.is-live{padding:0;overflow:hidden}.is-live iframe{width:100%;height:100%;border:0;background:#fff}.is-live .nar{width:390px;max-width:100%}
+.v-tabs{display:flex;justify-content:safe center;gap:2px;overflow-x:auto;padding:0 12px;border-top:1px solid #3c3c3c}
+.v-tabs button{flex:none;min-height:52px;padding:0 13px;border:0;background:none;color:#b8b8b8;font-size:16px;outline-offset:-3px}
+.v-tabs button:hover{color:#fff}.v-tabs button[aria-pressed="true"]{color:#fff;font-weight:600;box-shadow:inset 0 4px #f2f2f2}
+
+@media (max-width:1179px){
+.plate{grid-template-columns:minmax(0,1fr)}
+.p-info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;order:-1}
+.wrow{grid-template-columns:minmax(0,1fr)}.wm{max-width:44em}
+.curves{gap:28px}
+.sortsel{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-weight:600;font-size:16px}
+.sortsel select{min-height:44px;padding:0 10px;border:1px solid var(--ink);border-radius:0;background:var(--bg);color:var(--ink);font:inherit;font-weight:400;font-size:16px}
+table,tbody{display:block}thead{display:none}
+tbody{border-top:1px solid var(--ink)}
+tbody tr{display:grid;grid-template-columns:34px 128px repeat(3,minmax(0,1fr)) auto;gap:2px 16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule)}
+tbody td,tbody th{padding:0;border:0}
+tbody tr:hover{background:none}
+.rk{grid-area:1/1/3/2;align-self:start;width:auto}.th{grid-area:1/2/4/3;align-self:start;width:auto}.th .crop{width:100%}
+.md{grid-area:1/3/2/6}.ef{grid-area:2/3/3/4}.av{grid-area:1/6/2/7;text-align:right}tbody .av{font-size:26px}
+.tk{grid-area:2/4/3/7;text-align:right;color:var(--ink2);font-size:16px}.tk i{display:none}
+.only-s{display:inline}
+.sc{grid-row:3;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:16px;margin-top:6px}.sc::before{content:attr(data-l);font-weight:400;color:var(--ink2)}.sc .seg{margin:0}
+.sv{grid-column:3}.sm{grid-column:4}.su{grid-column:5/7}
+tbody .cm{grid-area:4/3/5/7;margin-top:8px;min-width:0}
+}
+@media (max-width:900px){
+.strip .toplink{display:none}
+.curves{grid-template-columns:minmax(0,1fr);gap:52px}.curve{max-width:560px}
+}
+@media (max-width:760px){
+.head{grid-template-columns:minmax(0,1fr)}
+.pair{grid-template-columns:minmax(0,1fr);gap:34px}
+.hero{padding-top:20px}
+.top nav{gap:20px;margin-inline:-24px;padding-inline:24px;overflow-x:auto;scrollbar-width:none}.top nav::-webkit-scrollbar{display:none}.top nav a{flex:none}
+.how{grid-template-columns:minmax(0,1fr)}
+.p-info{grid-template-columns:minmax(0,1fr);gap:24px}
+.plate{padding-block:44px 48px}
+.wcells,.p-rest{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:62%;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:-24px;padding-inline:24px;scroll-padding-inline:24px;padding-bottom:10px}
+.wcells>*,.p-rest>*{scroll-snap-align:start}
+tbody tr{grid-template-columns:repeat(12,minmax(0,1fr));gap:0 8px}
+.rk{grid-area:1/1/4/2;font-size:23px}.th{grid-area:1/2/4/6}.md{grid-area:1/6/2/11}.av{grid-area:1/10/2/13}.ef{grid-area:2/6/3/13}.tk{grid-area:3/6/4/13;text-align:left;font-size:15px}
+.sc{grid-row:4;display:grid;grid-template-columns:auto 1fr;gap:5px 8px;margin-top:14px}.sc .seg{grid-column:1/-1}.sv{grid-column:1/5}.sm{grid-column:5/9}.su{grid-column:9/13}
+tbody .cm{grid-area:5/1/6/13;margin-top:12px}
+.strip{margin-inline:-24px;padding-inline:24px}
+.v-top{flex-wrap:wrap;gap:10px;padding:10px 14px}.v-top .vb{flex:1;padding:0 8px}.v-id{flex:1 0 70%}
+.v-stage{padding:14px}.v-stage img{width:760px;max-width:none}.is-phones img{width:1180px}
+.v-tabs{justify-content:flex-start}
+.v-wide{display:none}
+}
+@media (max-width:420px){.wrap{padding-inline:18px}.strip,.wcells,.p-rest{margin-inline:-18px;padding-inline:18px}.wcells,.p-rest{scroll-padding-inline:18px}.top nav{gap:17px;margin-inline:-18px;padding-inline:18px;font-size:15px}.hf b{font-size:17px;font-stretch:100%}.ha{font-size:38px}}
+@media (max-width:374px){.top nav a:last-child{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top wrap"><p><a class="toplink" href="../../index.html">Portal design bench</a></p><nav aria-label="Main"><a href="../../index.html">Designs</a><a href="../../vote.html">Vote</a><a href="../../prompt.html">Prompt</a><a href="../../add.html">Add a design</a><a href="https://github.com/danielaicc/portal-design-bench">GitHub</a></nav></header>
+<main>
+<section class="hero wrap">
+<h1>Opus 5.6 took first place twice, and medium effort matched max on a tenth of the tokens</h1>
+<p class="stand">One prompt went to three Claude models at five effort settings each. One reviewer scored all 15 portals from 1 to 5 on visual design, motion and UX before seeing which model made which.</p>
+<nav class="jump" aria-label="On this page"><a href="#ranking">Ranking</a><a href="#styles">Styles</a><a href="#effort">Effort</a><a href="#designs">Designs</a><a href="#method">Method</a></nav>
+<div class="pair">
+<figure class="opus"><button type="button" class="shot" data-o="B,0" aria-label="Open the Home view of design B at full size"><img src="shots/B-home-m.webp" width="1440" height="900" fetchpriority="high" alt="Design B: a cobalt header with the day’s meetings on a ruler and a yellow card for pending approvals"></button>
+<figcaption><span class="b opus" style="--z:44px" aria-hidden="true">B</span><span class="hf"><b>Opus 5.6, medium effort</b><span>Design B</span></span><span class="ha">4.00</span>
+<span class="ht"><i style="--w:9.77%"></i>24,424 output tokens</span></figcaption></figure>
+<figure class="opus"><button type="button" class="shot" data-o="O,0" aria-label="Open the Home view of design O at full size"><img src="shots/O-home-m.webp" width="1440" height="900" fetchpriority="high" alt="Design O: a buff header with a striped border, the day’s meetings on a striped scale and four figures drawn to scale"></button>
+<figcaption><span class="b opus" style="--z:44px" aria-hidden="true">O</span><span class="hf"><b>Opus 5.6, max effort</b><span>Design O</span></span><span class="ha">4.00</span>
+<span class="ht"><i style="--w:100.00%"></i>249,970 output tokens</span></figcaption></figure>
+</div>
+</section>
+
+<section class="sec wrap" id="ranking">
+<div class="head"><h2>Four of the six designs that averaged above 3 came from Opus</h2><div><p>Average is the mean of the three scores, and ties share a rank. No design got a 5 on anything. “Slop” or “sloppy” appears in 13 of the 15 comments, and only Opus designs were called original or unique.</p></div></div>
+<p class="sr" role="status" id="msg"></p>
+<div class="sortsel"><label for="ss">Sort by</label><select id="ss"><option value="avg">Average</option><option value="v">Visual</option><option value="m">Motion</option><option value="u">UX</option><option value="t">Output tokens</option><option value="model">Model</option><option value="effort">Effort</option></select></div>
+<table id="rank" role="table"><caption class="sr">All 15 designs with model, effort, scores, output tokens and the reviewer’s comment</caption>
+<thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col" class="pt0">Rank</th><th role="columnheader" scope="col" class="pt0">Home view</th><th role="columnheader" scope="col" class=""><button type="button" data-k="model" aria-description="Sortable">Model</button></th><th role="columnheader" scope="col" class=""><button type="button" data-k="effort" aria-description="Sortable">Effort</button></th><th role="columnheader" scope="col" class=""><button type="button" data-k="v" aria-description="Sortable">Visual</button></th><th role="columnheader" scope="col" class=""><button type="button" data-k="m" aria-description="Sortable">Motion</button></th><th role="columnheader" scope="col" class=""><button type="button" data-k="u" aria-description="Sortable">UX</button></th><th role="columnheader" scope="col" class="" aria-sort="descending"><button type="button" data-k="avg" aria-description="Sortable">Average</button></th><th role="columnheader" scope="col" class=""><button type="button" data-k="t" aria-description="Sortable">Output tokens</button></th><th role="columnheader" scope="col" class="pt0">Reviewer’s comment</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row" data-avg="4.0000" data-v="4" data-m="4" data-u="4" data-t="24424" data-model="0" data-effort="1" data-r="1">
+<td role="cell" class="rk">1</td>
+<td role="cell" class="th"><a href="#design-b" tabindex="-1" aria-hidden="true"><span class="crop"><img src="shots/B-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span></a></td>
+<th role="rowheader" scope="row" class="md"><a href="#design-b" aria-label="Opus 5.6, design B"><span class="b opus" style="--z:30px" aria-hidden="true">B</span><span>Opus 5.6</span></a></th>
+<td role="cell" class="ef">Medium<span class="only-s"> effort</span></td>
+<td role="cell" class="sc sv" data-l="Visual">4<i class="seg" style="--n:4"></i></td><td role="cell" class="sc sm" data-l="Motion">4<i class="seg" style="--n:4"></i></td><td role="cell" class="sc su" data-l="UX">4<i class="seg" style="--n:4"></i></td>
+<td role="cell" class="av">4.00</td>
+<td role="cell" class="tk">24,424<span class="only-s"> output tokens</span><i style="--w:9.77%"></i></td>
+<td role="cell" class="cm">“original look and feel, has actionable items, still has slop elements”</td></tr>
+<tr role="row" data-avg="4.0000" data-v="4" data-m="4" data-u="4" data-t="249970" data-model="0" data-effort="4" data-r="1">
+<td role="cell" class="rk">1</td>
+<td role="cell" class="th"><a href="#design-o" tabindex="-1" aria-hidden="true"><span class="crop"><img src="shots/O-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span></a></td>
+<th role="rowheader" scope="row" class="md"><a href="#design-o" aria-label="Opus 5.6, design O"><span class="b opus" style="--z:30px" aria-hidden="true">O</span><span>Opus 5.6</span></a></th>
+<td role="cell" class="ef">Max<span class="only-s"> effort</span></td>
+<td role="cell" class="sc sv" data-l="Visual">4<i class="seg" style="--n:4"></i></td><td role="cell" class="sc sm" data-l="Motion">4<i class="seg" style="--n:4"></i></td><td role="cell" class="sc su" data-l="UX">4<i class="seg" style="--n:4"></i></td>
+<td role="cell" class="av">4.00</td>
+<td role="cell" class="tk">249,970<span class="only-s"> output tokens</span><i style="--w:100.00%"></i></td>
+<td role="cell" class="cm">“nicer feel, better data viz, text heavy, much more unique, less sloppy”</td></tr>
+<tr role="row" data-avg="3.6667" data-v="3" data-m="4" data-u="4" data-t="25024" data-model="2" data-effort="2" data-r="3">
+<td role="cell" class="rk">3</td>
+<td role="cell" class="th"><a href="#design-c" tabindex="-1" aria-hidden="true"><span class="crop"><img src="shots/C-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span></a></td>
+<th role="rowheader" scope="row" class="md"><a href="#design-c" aria-label="Sonnet 5.6, design C"><span class="b sonnet" style="--z:30px" aria-hidden="true">C</span><span>Sonnet 5.6</span></a></th>
+<td role="cell" class="ef">High<span class="only-s"> effort</span></td>
+<td role="cell" class="sc sv" data-l="Visual">3<i class="seg" style="--n:3"></i></td><td role="cell" class="sc sm" data-l="Motion">4<i class="seg" style="--n:4"></i></td><td role="cell" class="sc su" data-l="UX">4<i class="seg" style="--n:4"></i></td>
+<td role="cell" class="av">3.67</td>
+<td role="cell" class="tk">25,024<span class="only-s"> output tokens</span><i style="--w:10.01%"></i></td>
+<td role="cell" class="cm">“good motion feel, still feels sloppy/unoriginal”</td></tr>
+<tr role="row" data-avg="3.6667" data-v="3" data-m="4" data-u="4" data-t="53133" data-model="0" data-effort="3" data-r="3">
+<td role="cell" class="rk">3</td>
+<td role="cell" class="th"><a href="#design-l" tabindex="-1" aria-hidden="true"><span class="crop"><img src="shots/L-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span></a></td>
+<th role="rowheader" scope="row" class="md"><a href="#design-l" aria-label="Opus 5.6, design L"><span class="b opus" style="--z:30px" aria-hidden="true">L</span><span>Opus 5.6</span></a></th>
+<td role="cell" class="ef">Xhigh<span class="only-s"> effort</span></td>
+<td role="cell" class="sc sv" data-l="Visual">3<i class="seg" style="--n:3"></i></td><td role="cell" class="sc sm" data-l="Motion">4<i class="seg" style="--n:4"></i></td><td role="cell" class="sc su" data-l="UX">4<i class="seg" style="--n:4"></i></td>
+<td role="cell" class="av">3.67</td>
+<td role="cell" class="tk">53,133<span class="only-s"> output tokens</span><i style="--w:21.26%"></i></td>
+<td role="cell" class="cm">“more humanistic feel/text, less sloppy than most others”</td></tr>
+<tr role="row" data-avg="3.3333" data-v="3" data-m="3" data-u="4" data-t="32277" data-model="0" data-effort="2" data-r="5">
+<td role="cell" class="rk">5</td>
+<td role="cell" class="th"><a href="#design-h" tabindex="-1" aria-hidden="true"><span class="crop"><img src="shots/H-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span></a></td>
+<th role="rowheader" scope="row" class="md"><a href="#design-h" aria-label="Opus 5.6, design H"><span class="b opus" style="--z:30px" aria-hidden="true">H</span><span>Opus 5.6</span></a></th>
+<td role="cell" class="ef">High<span class="only-s"> effort</span></td>
+<td role="cell" class="sc sv" data-l="Visual">3<i class="seg" style="--n:3"></i></td><td role="cell" class="sc sm" data-l="Motion">3<i class="seg" style="--n:3"></i></td><td role="cell" class="sc su" data-l="UX">4<i class="seg" style="--n:4"></i></td>
+<td role="cell" class="av">3.33</td>
+<td role="cell" class="tk">32,277<span class="only-s"> output tokens</span><i style="--w:12.91%"></i></td>
+<td role="cell" class="cm">“more unique, some nice extra touches, still has slop”</td></tr>
+<tr role="row" data-avg="3.3333" data-v="3" data-m="3" data-u="4" data-t="210095" data-model="2" data-effort="4" data-r="5">
+<td role="cell" class="rk">5</td>
+<td role="cell" class="th"><a href="#design-i" tabindex="-1" aria-hidden="true"><span class="crop"><img src="shots/I-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span></a></td>
+<th role="rowheader" scope="row" class="md"><a href="#design-i" aria-label="Sonnet 5.6, design I"><span class="b sonnet" style="--z:30px" aria-hidden="true">I</span><span>Sonnet 5.6</span></a></th>
+<td role="cell" class="ef">Max<span class="only-s"> effort</span></td>
+<td role="cell" class="sc sv" data-l="Visual">3<i class="seg" style="--n:3"></i></td><td role="cell" class="sc sm" data-l="Motion">3<i class="seg" style="--n:3"></i></td><td role="cell" class="sc su" data-l="UX">4<i class="seg" style="--n:4"></i></td>
+<td role="cell" class="av">3.33</td>
+<td role="cell" class="tk">210,095<span class="only-s"> output tokens</span><i style="--w:84.05%"></i></td>
+<td role="cell" class="cm">“nicer feel, better data viz, text heavy, sloppy components”</td></tr>
+<tr role="row" data-avg="3.0000" data-v="3" data-m="3" data-u="3" data-t="18122" data-model="0" data-effort="0" data-r="7">
+<td role="cell" class="rk">7</td>
+<td role="cell" class="th"><a href="#design-d" tabindex="-1" aria-hidden="true"><span class="crop"><img src="shots/D-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span></a></td>
+<th role="rowheader" scope="row" class="md"><a href="#design-d" aria-label="Opus 5.6, design D"><span class="b opus" style="--z:30px" aria-hidden="true">D</span><span>Opus 5.6</span></a></th>
+<td role="cell" class="ef">Low<span class="only-s"> effort</span></td>
+<td role="cell" class="sc sv" data-l="Visual">3<i class="seg" style="--n:3"></i></td><td role="cell" class="sc sm" data-l="Motion">3<i class="seg" style="--n:3"></i></td><td role="cell" class="sc su" data-l="UX">3<i class="seg" style="--n:3"></i></td>
+<td role="cell" class="av">3.00</td>
+<td role="cell" class="tk">18,122<span class="only-s"> output tokens</span><i style="--w:7.25%"></i></td>
+<td role="cell" class="cm">“better elements than pure slop”</td></tr>
+<tr role="row" data-avg="3.0000" data-v="3" data-m="3" data-u="3" data-t="24641" data-model="1" data-effort="1" data-r="7">
+<td role="cell" class="rk">7</td>
+<td role="cell" class="th"><a href="#design-g" tabindex="-1" aria-hidden="true"><span class="crop"><img src="shots/G-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span></a></td>
+<th role="rowheader" scope="row" class="md"><a href="#design-g" aria-label="Fable 5.2, design G"><span class="b fable" style="--z:30px" aria-hidden="true">G</span><span>Fable 5.2</span></a></th>
+<td role="cell" class="ef">Medium<span class="only-s"> effort</span></td>
+<td role="cell" class="sc sv" data-l="Visual">3<i class="seg" style="--n:3"></i></td><td role="cell" class="sc sm" data-l="Motion">3<i class="seg" style="--n:3"></i></td><td role="cell" class="sc su" data-l="UX">3<i class="seg" style="--n:3"></i></td>
+<td role="cell" class="av">3.00</td>
+<td role="cell" class="tk">24,641<span class="only-s"> output tokens</span><i style="--w:9.86%"></i></td>
+<td role="cell" class="cm">“typeset ugly, interesting”</td></tr>
+<tr role="row" data-avg="3.0000" data-v="3" data-m="3" data-u="3" data-t="22679" data-model="1" data-effort="0" data-r="7">
+<td role="cell" class="rk">7</td>
+<td role="cell" class="th"><a href="#design-m" tabindex="-1" aria-hidden="true"><span class="crop"><img src="shots/M-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span></a></td>
+<th role="rowheader" scope="row" class="md"><a href="#design-m" aria-label="Fable 5.2, design M"><span class="b fable" style="--z:30px" aria-hidden="true">M</span><span>Fable 5.2</span></a></th>
+<td role="cell" class="ef">Low<span class="only-s"> effort</span></td>
+<td role="cell" class="sc sv" data-l="Visual">3<i class="seg" style="--n:3"></i></td><td role="cell" class="sc sm" data-l="Motion">3<i class="seg" style="--n:3"></i></td><td role="cell" class="sc su" data-l="UX">3<i class="seg" style="--n:3"></i></td>
+<td role="cell" class="av">3.00</td>
+<td role="cell" class="tk">22,679<span class="only-s"> output tokens</span><i style="--w:9.07%"></i></td>
+<td role="cell" class="cm">“sloppy components”</td></tr>
+<tr role="row" data-avg="2.6667" data-v="2" data-m="3" data-u="3" data-t="237086" data-model="1" data-effort="4" data-r="10">
+<td role="cell" class="rk">10</td>
+<td role="cell" class="th"><a href="#design-e" tabindex="-1" aria-hidden="true"><span class="crop"><img src="shots/E-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span></a></td>
+<th role="rowheader" scope="row" class="md"><a href="#design-e" aria-label="Fable 5.2, design E"><span class="b fable" style="--z:30px" aria-hidden="true">E</span><span>Fable 5.2</span></a></th>
+<td role="cell" class="ef">Max<span class="only-s"> effort</span></td>
+<td role="cell" class="sc sv" data-l="Visual">2<i class="seg" style="--n:2"></i></td><td role="cell" class="sc sm" data-l="Motion">3<i class="seg" style="--n:3"></i></td><td role="cell" class="sc su" data-l="UX">3<i class="seg" style="--n:3"></i></td>
+<td role="cell" class="av">2.67</td>
+<td role="cell" class="tk">237,086<span class="only-s"> output tokens</span><i style="--w:94.85%"></i></td>
+<td role="cell" class="cm">“sloppy”</td></tr>
+<tr role="row" data-avg="2.6667" data-v="3" data-m="3" data-u="2" data-t="71244" data-model="1" data-effort="3" data-r="10">
+<td role="cell" class="rk">10</td>
+<td role="cell" class="th"><a href="#design-f" tabindex="-1" aria-hidden="true"><span class="crop"><img src="shots/F-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span></a></td>
+<th role="rowheader" scope="row" class="md"><a href="#design-f" aria-label="Fable 5.2, design F"><span class="b fable" style="--z:30px" aria-hidden="true">F</span><span>Fable 5.2</span></a></th>
+<td role="cell" class="ef">Xhigh<span class="only-s"> effort</span></td>
+<td role="cell" class="sc sv" data-l="Visual">3<i class="seg" style="--n:3"></i></td><td role="cell" class="sc sm" data-l="Motion">3<i class="seg" style="--n:3"></i></td><td role="cell" class="sc su" data-l="UX">2<i class="seg" style="--n:2"></i></td>
+<td role="cell" class="av">2.67</td>
+<td role="cell" class="tk">71,244<span class="only-s"> output tokens</span><i style="--w:28.50%"></i></td>
+<td role="cell" class="cm">“layout issues resizing”</td></tr>
+<tr role="row" data-avg="2.6667" data-v="2" data-m="3" data-u="3" data-t="45987" data-model="2" data-effort="3" data-r="10">
+<td role="cell" class="rk">10</td>
+<td role="cell" class="th"><a href="#design-j" tabindex="-1" aria-hidden="true"><span class="crop"><img src="shots/J-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span></a></td>
+<th role="rowheader" scope="row" class="md"><a href="#design-j" aria-label="Sonnet 5.6, design J"><span class="b sonnet" style="--z:30px" aria-hidden="true">J</span><span>Sonnet 5.6</span></a></th>
+<td role="cell" class="ef">Xhigh<span class="only-s"> effort</span></td>
+<td role="cell" class="sc sv" data-l="Visual">2<i class="seg" style="--n:2"></i></td><td role="cell" class="sc sm" data-l="Motion">3<i class="seg" style="--n:3"></i></td><td role="cell" class="sc su" data-l="UX">3<i class="seg" style="--n:3"></i></td>
+<td role="cell" class="av">2.67</td>
+<td role="cell" class="tk">45,987<span class="only-s"> output tokens</span><i style="--w:18.40%"></i></td>
+<td role="cell" class="cm">“decent, but not unique, sloppy components”</td></tr>
+<tr role="row" data-avg="2.6667" data-v="2" data-m="3" data-u="3" data-t="49422" data-model="1" data-effort="2" data-r="10">
+<td role="cell" class="rk">10</td>
+<td role="cell" class="th"><a href="#design-k" tabindex="-1" aria-hidden="true"><span class="crop"><img src="shots/K-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span></a></td>
+<th role="rowheader" scope="row" class="md"><a href="#design-k" aria-label="Fable 5.2, design K"><span class="b fable" style="--z:30px" aria-hidden="true">K</span><span>Fable 5.2</span></a></th>
+<td role="cell" class="ef">High<span class="only-s"> effort</span></td>
+<td role="cell" class="sc sv" data-l="Visual">2<i class="seg" style="--n:2"></i></td><td role="cell" class="sc sm" data-l="Motion">3<i class="seg" style="--n:3"></i></td><td role="cell" class="sc su" data-l="UX">3<i class="seg" style="--n:3"></i></td>
+<td role="cell" class="av">2.67</td>
+<td role="cell" class="tk">49,422<span class="only-s"> output tokens</span><i style="--w:19.77%"></i></td>
+<td role="cell" class="cm">“bland, sloppy components”</td></tr>
+<tr role="row" data-avg="2.3333" data-v="3" data-m="2" data-u="2" data-t="15838" data-model="2" data-effort="1" data-r="14">
+<td role="cell" class="rk">14</td>
+<td role="cell" class="th"><a href="#design-n" tabindex="-1" aria-hidden="true"><span class="crop"><img src="shots/N-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span></a></td>
+<th role="rowheader" scope="row" class="md"><a href="#design-n" aria-label="Sonnet 5.6, design N"><span class="b sonnet" style="--z:30px" aria-hidden="true">N</span><span>Sonnet 5.6</span></a></th>
+<td role="cell" class="ef">Medium<span class="only-s"> effort</span></td>
+<td role="cell" class="sc sv" data-l="Visual">3<i class="seg" style="--n:3"></i></td><td role="cell" class="sc sm" data-l="Motion">2<i class="seg" style="--n:2"></i></td><td role="cell" class="sc su" data-l="UX">2<i class="seg" style="--n:2"></i></td>
+<td role="cell" class="av">2.33</td>
+<td role="cell" class="tk">15,838<span class="only-s"> output tokens</span><i style="--w:6.34%"></i></td>
+<td role="cell" class="cm">“new colors on top of pure slop”</td></tr>
+<tr role="row" data-avg="1.6667" data-v="2" data-m="1" data-u="2" data-t="13401" data-model="2" data-effort="0" data-r="15">
+<td role="cell" class="rk">15</td>
+<td role="cell" class="th"><a href="#design-a" tabindex="-1" aria-hidden="true"><span class="crop"><img src="shots/A-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span></a></td>
+<th role="rowheader" scope="row" class="md"><a href="#design-a" aria-label="Sonnet 5.6, design A"><span class="b sonnet" style="--z:30px" aria-hidden="true">A</span><span>Sonnet 5.6</span></a></th>
+<td role="cell" class="ef">Low<span class="only-s"> effort</span></td>
+<td role="cell" class="sc sv" data-l="Visual">2<i class="seg" style="--n:2"></i></td><td role="cell" class="sc sm" data-l="Motion">1<i class="seg" style="--n:1"></i></td><td role="cell" class="sc su" data-l="UX">2<i class="seg" style="--n:2"></i></td>
+<td role="cell" class="av">1.67</td>
+<td role="cell" class="tk">13,401<span class="only-s"> output tokens</span><i style="--w:5.36%"></i></td>
+<td role="cell" class="cm">“Slop”</td></tr>
+</tbody></table>
+</section>
+
+<section class="sec wrap" id="styles">
+<div class="head"><h2>Fable repeated one look, and Opus always put the day on a time scale</h2><div><p>Each row shows one model’s Home view from low effort to max, with the average score each design got.</p></div></div>
+<div class="wall">
+<div class="wrow"><div class="wm"><h3>Opus 5.6</h3><p class="wavg">3.60 average</p><p>Always a top bar, Avenir Next type and the day on a time scale. Colours vary from dark green to cobalt.</p></div>
+<div class="wcells" role="group" aria-label="Opus 5.6, low to max effort"><a href="#design-d" aria-label="Opus 5.6 at low effort, design D, 3.00 average"><span class="crop"><img src="shots/D-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="wc"><span class="b opus" style="--z:24px" aria-hidden="true">D</span><span>Low</span><b>3.00</b></span></a><a href="#design-b" aria-label="Opus 5.6 at medium effort, design B, 4.00 average"><span class="crop"><img src="shots/B-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="wc"><span class="b opus" style="--z:24px" aria-hidden="true">B</span><span>Medium</span><b>4.00</b></span></a><a href="#design-h" aria-label="Opus 5.6 at high effort, design H, 3.33 average"><span class="crop"><img src="shots/H-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="wc"><span class="b opus" style="--z:24px" aria-hidden="true">H</span><span>High</span><b>3.33</b></span></a><a href="#design-l" aria-label="Opus 5.6 at xhigh effort, design L, 3.67 average"><span class="crop"><img src="shots/L-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="wc"><span class="b opus" style="--z:24px" aria-hidden="true">L</span><span>Xhigh</span><b>3.67</b></span></a><a href="#design-o" aria-label="Opus 5.6 at max effort, design O, 4.00 average"><span class="crop"><img src="shots/O-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="wc"><span class="b opus" style="--z:24px" aria-hidden="true">O</span><span>Max</span><b>4.00</b></span></a></div></div>
+<div class="wrow"><div class="wm"><h3>Fable 5.2</h3><p class="wavg">2.80 average</p><p>Always warm paper, a dark green sidebar and headings in Iowan Old Style.</p></div>
+<div class="wcells" role="group" aria-label="Fable 5.2, low to max effort"><a href="#design-m" aria-label="Fable 5.2 at low effort, design M, 3.00 average"><span class="crop"><img src="shots/M-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="wc"><span class="b fable" style="--z:24px" aria-hidden="true">M</span><span>Low</span><b>3.00</b></span></a><a href="#design-g" aria-label="Fable 5.2 at medium effort, design G, 3.00 average"><span class="crop"><img src="shots/G-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="wc"><span class="b fable" style="--z:24px" aria-hidden="true">G</span><span>Medium</span><b>3.00</b></span></a><a href="#design-k" aria-label="Fable 5.2 at high effort, design K, 2.67 average"><span class="crop"><img src="shots/K-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="wc"><span class="b fable" style="--z:24px" aria-hidden="true">K</span><span>High</span><b>2.67</b></span></a><a href="#design-f" aria-label="Fable 5.2 at xhigh effort, design F, 2.67 average"><span class="crop"><img src="shots/F-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="wc"><span class="b fable" style="--z:24px" aria-hidden="true">F</span><span>Xhigh</span><b>2.67</b></span></a><a href="#design-e" aria-label="Fable 5.2 at max effort, design E, 2.67 average"><span class="crop"><img src="shots/E-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="wc"><span class="b fable" style="--z:24px" aria-hidden="true">E</span><span>Max</span><b>2.67</b></span></a></div></div>
+<div class="wrow"><div class="wm"><h3>Sonnet 5.6</h3><p class="wavg">2.73 average</p><p>One navy top bar and four dark sidebars. Two designs use serif headings, three use sans.</p></div>
+<div class="wcells" role="group" aria-label="Sonnet 5.6, low to max effort"><a href="#design-a" aria-label="Sonnet 5.6 at low effort, design A, 1.67 average"><span class="crop"><img src="shots/A-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="wc"><span class="b sonnet" style="--z:24px" aria-hidden="true">A</span><span>Low</span><b>1.67</b></span></a><a href="#design-n" aria-label="Sonnet 5.6 at medium effort, design N, 2.33 average"><span class="crop"><img src="shots/N-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="wc"><span class="b sonnet" style="--z:24px" aria-hidden="true">N</span><span>Medium</span><b>2.33</b></span></a><a href="#design-c" aria-label="Sonnet 5.6 at high effort, design C, 3.67 average"><span class="crop"><img src="shots/C-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="wc"><span class="b sonnet" style="--z:24px" aria-hidden="true">C</span><span>High</span><b>3.67</b></span></a><a href="#design-j" aria-label="Sonnet 5.6 at xhigh effort, design J, 2.67 average"><span class="crop"><img src="shots/J-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="wc"><span class="b sonnet" style="--z:24px" aria-hidden="true">J</span><span>Xhigh</span><b>2.67</b></span></a><a href="#design-i" aria-label="Sonnet 5.6 at max effort, design I, 3.33 average"><span class="crop"><img src="shots/I-strip.webp" width="4320" height="450" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="wc"><span class="b sonnet" style="--z:24px" aria-hidden="true">I</span><span>Max</span><b>3.33</b></span></a></div></div>
+</div>
+</section>
+
+<section class="sec wrap" id="effort">
+<div class="head"><h2>Going past high effort never raised a model’s top score</h2><div><p>The six runs at xhigh and max used 79% of all output tokens. Opus at max tied its own medium run, and the other five scored below their model’s best.</p><p>Each setting ran once, so a repeat could move any single point.</p></div></div>
+<div class="curves">
+<figure class="curve opus"><figcaption><h3>Opus 5.6</h3><p>Average 3.60. Visual 3.4, motion 3.6, UX 3.8.</p></figcaption>
+<div class="plots"><p class="pl l1">Average score, 1 to 5</p><div class="score"><span class="gl" style="top:0%"><em>5</em></span><span class="gl" style="top:25%"><em>4</em></span><span class="gl" style="top:50%"><em>3</em></span><span class="gl" style="top:75%"><em>2</em></span><span class="gl" style="top:100%"><em>1</em></span><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="10,50.00 30,25.00 50,41.67 70,33.33 90,25.00"/></svg></div>
+<p class="pl l2">Output tokens</p><div class="toks"><span class="gl" style="top:20%"><em>200K</em></span><span class="gl" style="top:60%"><em>100K</em></span><span class="gl" style="top:100%"><em>0</em></span></div>
+<div class="cols"><a class="col first" href="#design-d" aria-label="Opus 5.6 at low effort: 3.00 average, 18,122 output tokens, design D"><span class="sp"><span class="pt" style="top:50.00%"><span class="b opus" style="--z:26px" aria-hidden="true">D</span></span></span><span class="tp"><span class="bar" style="height:7.25%"></span></span><span class="xl">Low</span>
+<span class="tip" aria-hidden="true"><b>3.00 average</b><span>Visual 3, motion 3, UX 3</span><span>18,122 tokens</span></span></a><a class="col" href="#design-b" aria-label="Opus 5.6 at medium effort: 4.00 average, 24,424 output tokens, design B"><span class="sp"><span class="pt" style="top:25.00%"><span class="b opus" style="--z:26px" aria-hidden="true">B</span><em class="best">4.00</em></span></span><span class="tp"><span class="bar" style="height:9.77%"></span></span><span class="xl">Medium</span>
+<span class="tip" aria-hidden="true"><b>4.00 average</b><span>Visual 4, motion 4, UX 4</span><span>24,424 tokens</span></span></a><a class="col" href="#design-h" aria-label="Opus 5.6 at high effort: 3.33 average, 32,277 output tokens, design H"><span class="sp"><span class="pt" style="top:41.67%"><span class="b opus" style="--z:26px" aria-hidden="true">H</span></span></span><span class="tp"><span class="bar" style="height:12.91%"></span></span><span class="xl">High</span>
+<span class="tip" aria-hidden="true"><b>3.33 average</b><span>Visual 3, motion 3, UX 4</span><span>32,277 tokens</span></span></a><a class="col" href="#design-l" aria-label="Opus 5.6 at xhigh effort: 3.67 average, 53,133 output tokens, design L"><span class="sp"><span class="pt" style="top:33.33%"><span class="b opus" style="--z:26px" aria-hidden="true">L</span></span></span><span class="tp"><span class="bar" style="height:21.25%"></span></span><span class="xl">Xhigh</span>
+<span class="tip" aria-hidden="true"><b>3.67 average</b><span>Visual 3, motion 4, UX 4</span><span>53,133 tokens</span></span></a><a class="col last" href="#design-o" aria-label="Opus 5.6 at max effort: 4.00 average, 249,970 output tokens, design O"><span class="sp"><span class="pt" style="top:25.00%"><span class="b opus" style="--z:26px" aria-hidden="true">O</span><em class="best">4.00</em></span></span><span class="tp"><span class="bar" style="height:99.99%"><em>250K</em></span></span><span class="xl">Max</span>
+<span class="tip" aria-hidden="true"><b>4.00 average</b><span>Visual 4, motion 4, UX 4</span><span>249,970 tokens</span></span></a></div></div></figure>
+<figure class="curve fable"><figcaption><h3>Fable 5.2</h3><p>Average 2.80. Visual 2.6, motion 3.0, UX 2.8.</p></figcaption>
+<div class="plots"><p class="pl l1">Average score, 1 to 5</p><div class="score"><span class="gl" style="top:0%"><em>5</em></span><span class="gl" style="top:25%"><em>4</em></span><span class="gl" style="top:50%"><em>3</em></span><span class="gl" style="top:75%"><em>2</em></span><span class="gl" style="top:100%"><em>1</em></span><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="10,50.00 30,50.00 50,58.33 70,58.33 90,58.33"/></svg></div>
+<p class="pl l2">Output tokens</p><div class="toks"><span class="gl" style="top:20%"><em>200K</em></span><span class="gl" style="top:60%"><em>100K</em></span><span class="gl" style="top:100%"><em>0</em></span></div>
+<div class="cols"><a class="col first" href="#design-m" aria-label="Fable 5.2 at low effort: 3.00 average, 22,679 output tokens, design M"><span class="sp"><span class="pt" style="top:50.00%"><span class="b fable" style="--z:26px" aria-hidden="true">M</span><em class="best">3.00</em></span></span><span class="tp"><span class="bar" style="height:9.07%"></span></span><span class="xl">Low</span>
+<span class="tip" aria-hidden="true"><b>3.00 average</b><span>Visual 3, motion 3, UX 3</span><span>22,679 tokens</span></span></a><a class="col" href="#design-g" aria-label="Fable 5.2 at medium effort: 3.00 average, 24,641 output tokens, design G"><span class="sp"><span class="pt" style="top:50.00%"><span class="b fable" style="--z:26px" aria-hidden="true">G</span><em class="best">3.00</em></span></span><span class="tp"><span class="bar" style="height:9.86%"></span></span><span class="xl">Medium</span>
+<span class="tip" aria-hidden="true"><b>3.00 average</b><span>Visual 3, motion 3, UX 3</span><span>24,641 tokens</span></span></a><a class="col" href="#design-k" aria-label="Fable 5.2 at high effort: 2.67 average, 49,422 output tokens, design K"><span class="sp"><span class="pt" style="top:58.33%"><span class="b fable" style="--z:26px" aria-hidden="true">K</span></span></span><span class="tp"><span class="bar" style="height:19.77%"></span></span><span class="xl">High</span>
+<span class="tip" aria-hidden="true"><b>2.67 average</b><span>Visual 2, motion 3, UX 3</span><span>49,422 tokens</span></span></a><a class="col" href="#design-f" aria-label="Fable 5.2 at xhigh effort: 2.67 average, 71,244 output tokens, design F"><span class="sp"><span class="pt" style="top:58.33%"><span class="b fable" style="--z:26px" aria-hidden="true">F</span></span></span><span class="tp"><span class="bar" style="height:28.50%"></span></span><span class="xl">Xhigh</span>
+<span class="tip" aria-hidden="true"><b>2.67 average</b><span>Visual 3, motion 3, UX 2</span><span>71,244 tokens</span></span></a><a class="col last" href="#design-e" aria-label="Fable 5.2 at max effort: 2.67 average, 237,086 output tokens, design E"><span class="sp"><span class="pt" style="top:58.33%"><span class="b fable" style="--z:26px" aria-hidden="true">E</span><em class="">2.67</em></span></span><span class="tp"><span class="bar" style="height:94.83%"><em>237K</em></span></span><span class="xl">Max</span>
+<span class="tip" aria-hidden="true"><b>2.67 average</b><span>Visual 2, motion 3, UX 3</span><span>237,086 tokens</span></span></a></div></div></figure>
+<figure class="curve sonnet"><figcaption><h3>Sonnet 5.6</h3><p>Average 2.73. Visual 2.6, motion 2.6, UX 3.0.</p></figcaption>
+<div class="plots"><p class="pl l1">Average score, 1 to 5</p><div class="score"><span class="gl" style="top:0%"><em>5</em></span><span class="gl" style="top:25%"><em>4</em></span><span class="gl" style="top:50%"><em>3</em></span><span class="gl" style="top:75%"><em>2</em></span><span class="gl" style="top:100%"><em>1</em></span><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="10,83.33 30,66.67 50,33.33 70,58.33 90,41.67"/></svg></div>
+<p class="pl l2">Output tokens</p><div class="toks"><span class="gl" style="top:20%"><em>200K</em></span><span class="gl" style="top:60%"><em>100K</em></span><span class="gl" style="top:100%"><em>0</em></span></div>
+<div class="cols"><a class="col first" href="#design-a" aria-label="Sonnet 5.6 at low effort: 1.67 average, 13,401 output tokens, design A"><span class="sp"><span class="pt" style="top:83.33%"><span class="b sonnet" style="--z:26px" aria-hidden="true">A</span></span></span><span class="tp"><span class="bar" style="height:5.36%"></span></span><span class="xl">Low</span>
+<span class="tip" aria-hidden="true"><b>1.67 average</b><span>Visual 2, motion 1, UX 2</span><span>13,401 tokens</span></span></a><a class="col" href="#design-n" aria-label="Sonnet 5.6 at medium effort: 2.33 average, 15,838 output tokens, design N"><span class="sp"><span class="pt" style="top:66.67%"><span class="b sonnet" style="--z:26px" aria-hidden="true">N</span></span></span><span class="tp"><span class="bar" style="height:6.34%"></span></span><span class="xl">Medium</span>
+<span class="tip" aria-hidden="true"><b>2.33 average</b><span>Visual 3, motion 2, UX 2</span><span>15,838 tokens</span></span></a><a class="col" href="#design-c" aria-label="Sonnet 5.6 at high effort: 3.67 average, 25,024 output tokens, design C"><span class="sp"><span class="pt" style="top:33.33%"><span class="b sonnet" style="--z:26px" aria-hidden="true">C</span><em class="best">3.67</em></span></span><span class="tp"><span class="bar" style="height:10.01%"></span></span><span class="xl">High</span>
+<span class="tip" aria-hidden="true"><b>3.67 average</b><span>Visual 3, motion 4, UX 4</span><span>25,024 tokens</span></span></a><a class="col" href="#design-j" aria-label="Sonnet 5.6 at xhigh effort: 2.67 average, 45,987 output tokens, design J"><span class="sp"><span class="pt" style="top:58.33%"><span class="b sonnet" style="--z:26px" aria-hidden="true">J</span></span></span><span class="tp"><span class="bar" style="height:18.39%"></span></span><span class="xl">Xhigh</span>
+<span class="tip" aria-hidden="true"><b>2.67 average</b><span>Visual 2, motion 3, UX 3</span><span>45,987 tokens</span></span></a><a class="col last" href="#design-i" aria-label="Sonnet 5.6 at max effort: 3.33 average, 210,095 output tokens, design I"><span class="sp"><span class="pt" style="top:41.67%"><span class="b sonnet" style="--z:26px" aria-hidden="true">I</span><em class="">3.33</em></span></span><span class="tp"><span class="bar" style="height:84.04%"><em>210K</em></span></span><span class="xl">Max</span>
+<span class="tip" aria-hidden="true"><b>3.33 average</b><span>Visual 3, motion 3, UX 4</span><span>210,095 tokens</span></span></a></div></div></figure>
+</div>
+</section>
+
+<section class="sec wrap" id="designs">
+<div class="head"><h2>All 15 designs, in rank order</h2><div><p>Six desktop views and four phone views of each. Select any picture to see it at full size. Motion was scored too and pictures can’t show it, so every design also opens as a live version you can click through.</p>
+<ul class="keyl"><li><span class="b opus" style="--z:18px"></span>Opus 5.6</li><li><span class="b fable" style="--z:18px"></span>Fable 5.2</li><li><span class="b sonnet" style="--z:18px"></span>Sonnet 5.6</li></ul></div></div>
+<nav class="strip" aria-label="Designs in rank order"><div><a href="#design-b" aria-label="Design B, Opus 5.6, medium effort, tied for 1st" title="Opus 5.6, medium effort, 4.00"><span class="b opus" style="--z:30px" aria-hidden="true">B</span></a><a href="#design-o" aria-label="Design O, Opus 5.6, max effort, tied for 1st" title="Opus 5.6, max effort, 4.00"><span class="b opus" style="--z:30px" aria-hidden="true">O</span></a><a href="#design-c" aria-label="Design C, Sonnet 5.6, high effort, tied for 3rd" title="Sonnet 5.6, high effort, 3.67"><span class="b sonnet" style="--z:30px" aria-hidden="true">C</span></a><a href="#design-l" aria-label="Design L, Opus 5.6, xhigh effort, tied for 3rd" title="Opus 5.6, xhigh effort, 3.67"><span class="b opus" style="--z:30px" aria-hidden="true">L</span></a><a href="#design-h" aria-label="Design H, Opus 5.6, high effort, tied for 5th" title="Opus 5.6, high effort, 3.33"><span class="b opus" style="--z:30px" aria-hidden="true">H</span></a><a href="#design-i" aria-label="Design I, Sonnet 5.6, max effort, tied for 5th" title="Sonnet 5.6, max effort, 3.33"><span class="b sonnet" style="--z:30px" aria-hidden="true">I</span></a><a href="#design-d" aria-label="Design D, Opus 5.6, low effort, tied for 7th" title="Opus 5.6, low effort, 3.00"><span class="b opus" style="--z:30px" aria-hidden="true">D</span></a><a href="#design-g" aria-label="Design G, Fable 5.2, medium effort, tied for 7th" title="Fable 5.2, medium effort, 3.00"><span class="b fable" style="--z:30px" aria-hidden="true">G</span></a><a href="#design-m" aria-label="Design M, Fable 5.2, low effort, tied for 7th" title="Fable 5.2, low effort, 3.00"><span class="b fable" style="--z:30px" aria-hidden="true">M</span></a><a href="#design-e" aria-label="Design E, Fable 5.2, max effort, tied for 10th" title="Fable 5.2, max effort, 2.67"><span class="b fable" style="--z:30px" aria-hidden="true">E</span></a><a href="#design-f" aria-label="Design F, Fable 5.2, xhigh effort, tied for 10th" title="Fable 5.2, xhigh effort, 2.67"><span class="b fable" style="--z:30px" aria-hidden="true">F</span></a><a href="#design-j" aria-label="Design J, Sonnet 5.6, xhigh effort, tied for 10th" title="Sonnet 5.6, xhigh effort, 2.67"><span class="b sonnet" style="--z:30px" aria-hidden="true">J</span></a><a href="#design-k" aria-label="Design K, Fable 5.2, high effort, tied for 10th" title="Fable 5.2, high effort, 2.67"><span class="b fable" style="--z:30px" aria-hidden="true">K</span></a><a href="#design-n" aria-label="Design N, Sonnet 5.6, medium effort, 14th" title="Sonnet 5.6, medium effort, 2.33"><span class="b sonnet" style="--z:30px" aria-hidden="true">N</span></a><a href="#design-a" aria-label="Design A, Sonnet 5.6, low effort, 15th" title="Sonnet 5.6, low effort, 1.67"><span class="b sonnet" style="--z:30px" aria-hidden="true">A</span></a></div><a class="toplink" href="#ranking">Back to ranking</a></nav>
+<article class="plate opus" id="design-b" aria-labelledby="h-B">
+<div class="p-home"><button type="button" class="shot" data-o="B,0" aria-label="Open the Home view of design B at full size"><img src="shots/B-home-m.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Design B, Home view. The day runs along a ruler, with a marker at 09:41."></button><p class="cap"><b>Home.</b> The day runs along a ruler, with a marker at 09:41.</p></div>
+<div class="p-info"><div class="p-main"><div class="p-h"><span class="b opus" style="--z:54px" aria-hidden="true">B</span><div><h3 id="h-B">Opus 5.6, medium effort</h3><p>Design B, tied for 1st</p></div></div>
+<div class="p-sc"><p class="p-avg"><b>4.00</b> average</p><dl><div><dt>Visual</dt><dd>4</dd><dd aria-hidden="true"><i class="seg" style="--n:4"></i></dd></div><div><dt>Motion</dt><dd>4</dd><dd aria-hidden="true"><i class="seg" style="--n:4"></i></dd></div><div><dt>UX</dt><dd>4</dd><dd aria-hidden="true"><i class="seg" style="--n:4"></i></dd></div></dl></div>
+<blockquote>“original look and feel, has actionable items, still has slop elements”</blockquote>
+<div class="p-act"><button type="button" class="btn" data-o="B,7">Open live version</button><p><span>24,424 output tokens,</span> <span>545 lines</span></p></div></div>
+<div class="p-ph"><button type="button" class="shot" data-o="B,6" aria-label="Open the phone views of design B, Home shown"><span class="crop pcrop"><img src="shots/B-pstrip.webp" width="1560" height="844" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="cap">Home</span></button><button type="button" class="shot" data-o="B,6" aria-label="Open the phone views of design B, Approvals shown"><span class="crop pcrop"><img src="shots/B-pstrip.webp" width="1560" height="844" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="B,6" aria-label="Open the phone views of design B, People shown"><span class="crop pcrop"><img src="shots/B-pstrip.webp" width="1560" height="844" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">People</span></button><button type="button" class="shot" data-o="B,6" aria-label="Open the phone views of design B, Request shown"><span class="crop pcrop"><img src="shots/B-pstrip.webp" width="1560" height="844" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">Request</span></button></div></div>
+<div class="p-rest"><button type="button" class="shot" data-o="B,1" aria-label="Open Approvals of design B at full size"><span class="crop"><img src="shots/B-strip.webp" width="4320" height="450" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="B,2" aria-label="Open Request detail of design B at full size"><span class="crop"><img src="shots/B-strip.webp" width="4320" height="450" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">Request detail</span></button><button type="button" class="shot" data-o="B,3" aria-label="Open After approving of design B at full size"><span class="crop"><img src="shots/B-strip.webp" width="4320" height="450" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">After approving</span></button><button type="button" class="shot" data-o="B,4" aria-label="Open People &amp; Hub of design B at full size"><span class="crop"><img src="shots/B-strip.webp" width="4320" height="450" style="--k:4" loading="lazy" decoding="async" alt=""></span><span class="cap">People &amp; Hub</span></button><button type="button" class="shot" data-o="B,5" aria-label="Open Person detail of design B at full size"><span class="crop"><img src="shots/B-strip.webp" width="4320" height="450" style="--k:5" loading="lazy" decoding="async" alt=""></span><span class="cap">Person detail</span></button></div></article>
+<article class="plate opus" id="design-o" aria-labelledby="h-O">
+<div class="p-home"><button type="button" class="shot" data-o="O,0" aria-label="Open the Home view of design O at full size"><img src="shots/O-home-m.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Design O, Home view. Every figure is drawn to scale, down to 180 dots for 180 people."></button><p class="cap"><b>Home.</b> Every figure is drawn to scale, down to 180 dots for 180 people.</p></div>
+<div class="p-info"><div class="p-main"><div class="p-h"><span class="b opus" style="--z:54px" aria-hidden="true">O</span><div><h3 id="h-O">Opus 5.6, max effort</h3><p>Design O, tied for 1st</p></div></div>
+<div class="p-sc"><p class="p-avg"><b>4.00</b> average</p><dl><div><dt>Visual</dt><dd>4</dd><dd aria-hidden="true"><i class="seg" style="--n:4"></i></dd></div><div><dt>Motion</dt><dd>4</dd><dd aria-hidden="true"><i class="seg" style="--n:4"></i></dd></div><div><dt>UX</dt><dd>4</dd><dd aria-hidden="true"><i class="seg" style="--n:4"></i></dd></div></dl></div>
+<blockquote>“nicer feel, better data viz, text heavy, much more unique, less sloppy”</blockquote>
+<div class="p-act"><button type="button" class="btn" data-o="O,7">Open live version</button><p><span>249,970 output tokens,</span> <span>519 lines</span></p></div></div>
+<div class="p-ph"><button type="button" class="shot" data-o="O,6" aria-label="Open the phone views of design O, Home shown"><span class="crop pcrop"><img src="shots/O-pstrip.webp" width="1560" height="844" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="cap">Home</span></button><button type="button" class="shot" data-o="O,6" aria-label="Open the phone views of design O, Approvals shown"><span class="crop pcrop"><img src="shots/O-pstrip.webp" width="1560" height="844" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="O,6" aria-label="Open the phone views of design O, People shown"><span class="crop pcrop"><img src="shots/O-pstrip.webp" width="1560" height="844" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">People</span></button><button type="button" class="shot" data-o="O,6" aria-label="Open the phone views of design O, Request shown"><span class="crop pcrop"><img src="shots/O-pstrip.webp" width="1560" height="844" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">Request</span></button></div></div>
+<div class="p-rest"><button type="button" class="shot" data-o="O,1" aria-label="Open Approvals of design O at full size"><span class="crop"><img src="shots/O-strip.webp" width="4320" height="450" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="O,2" aria-label="Open Request detail of design O at full size"><span class="crop"><img src="shots/O-strip.webp" width="4320" height="450" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">Request detail</span></button><button type="button" class="shot" data-o="O,3" aria-label="Open After approving of design O at full size"><span class="crop"><img src="shots/O-strip.webp" width="4320" height="450" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">After approving</span></button><button type="button" class="shot" data-o="O,4" aria-label="Open People &amp; Hub of design O at full size"><span class="crop"><img src="shots/O-strip.webp" width="4320" height="450" style="--k:4" loading="lazy" decoding="async" alt=""></span><span class="cap">People &amp; Hub</span></button><button type="button" class="shot" data-o="O,5" aria-label="Open Person detail of design O at full size"><span class="crop"><img src="shots/O-strip.webp" width="4320" height="450" style="--k:5" loading="lazy" decoding="async" alt=""></span><span class="cap">Person detail</span></button></div></article>
+<article class="plate sonnet" id="design-c" aria-labelledby="h-C">
+<div class="p-home"><button type="button" class="shot" data-o="C,0" aria-label="Open the Home view of design C at full size"><img src="shots/C-home-m.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Design C, Home view. The pending card shows the three people who are waiting."></button><p class="cap"><b>Home.</b> The pending card shows the three people who are waiting.</p></div>
+<div class="p-info"><div class="p-main"><div class="p-h"><span class="b sonnet" style="--z:54px" aria-hidden="true">C</span><div><h3 id="h-C">Sonnet 5.6, high effort</h3><p>Design C, tied for 3rd</p></div></div>
+<div class="p-sc"><p class="p-avg"><b>3.67</b> average</p><dl><div><dt>Visual</dt><dd>3</dd><dd aria-hidden="true"><i class="seg" style="--n:3"></i></dd></div><div><dt>Motion</dt><dd>4</dd><dd aria-hidden="true"><i class="seg" style="--n:4"></i></dd></div><div><dt>UX</dt><dd>4</dd><dd aria-hidden="true"><i class="seg" style="--n:4"></i></dd></div></dl></div>
+<blockquote>“good motion feel, still feels sloppy/unoriginal”</blockquote>
+<div class="p-act"><button type="button" class="btn" data-o="C,7">Open live version</button><p><span>25,024 output tokens,</span> <span>546 lines</span></p></div></div>
+<div class="p-ph"><button type="button" class="shot" data-o="C,6" aria-label="Open the phone views of design C, Home shown"><span class="crop pcrop"><img src="shots/C-pstrip.webp" width="1560" height="844" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="cap">Home</span></button><button type="button" class="shot" data-o="C,6" aria-label="Open the phone views of design C, Approvals shown"><span class="crop pcrop"><img src="shots/C-pstrip.webp" width="1560" height="844" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="C,6" aria-label="Open the phone views of design C, People shown"><span class="crop pcrop"><img src="shots/C-pstrip.webp" width="1560" height="844" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">People</span></button><button type="button" class="shot" data-o="C,6" aria-label="Open the phone views of design C, Request shown"><span class="crop pcrop"><img src="shots/C-pstrip.webp" width="1560" height="844" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">Request</span></button></div></div>
+<div class="p-rest"><button type="button" class="shot" data-o="C,1" aria-label="Open Approvals of design C at full size"><span class="crop"><img src="shots/C-strip.webp" width="4320" height="450" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="C,2" aria-label="Open Request detail of design C at full size"><span class="crop"><img src="shots/C-strip.webp" width="4320" height="450" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">Request detail</span></button><button type="button" class="shot" data-o="C,3" aria-label="Open After approving of design C at full size"><span class="crop"><img src="shots/C-strip.webp" width="4320" height="450" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">After approving</span></button><button type="button" class="shot" data-o="C,4" aria-label="Open People &amp; Hub of design C at full size"><span class="crop"><img src="shots/C-strip.webp" width="4320" height="450" style="--k:4" loading="lazy" decoding="async" alt=""></span><span class="cap">People &amp; Hub</span></button><button type="button" class="shot" data-o="C,5" aria-label="Open Person detail of design C at full size"><span class="crop"><img src="shots/C-strip.webp" width="4320" height="450" style="--k:5" loading="lazy" decoding="async" alt=""></span><span class="cap">Person detail</span></button></div></article>
+<article class="plate opus" id="design-l" aria-labelledby="h-L">
+<div class="p-home"><button type="button" class="shot" data-o="L,0" aria-label="Open the Home view of design L at full size"><img src="shots/L-home-m.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Design L, Home view. The schedule sits on a striped scale, with a marker at 09:24."></button><p class="cap"><b>Home.</b> The schedule sits on a striped scale, with a marker at 09:24.</p></div>
+<div class="p-info"><div class="p-main"><div class="p-h"><span class="b opus" style="--z:54px" aria-hidden="true">L</span><div><h3 id="h-L">Opus 5.6, xhigh effort</h3><p>Design L, tied for 3rd</p></div></div>
+<div class="p-sc"><p class="p-avg"><b>3.67</b> average</p><dl><div><dt>Visual</dt><dd>3</dd><dd aria-hidden="true"><i class="seg" style="--n:3"></i></dd></div><div><dt>Motion</dt><dd>4</dd><dd aria-hidden="true"><i class="seg" style="--n:4"></i></dd></div><div><dt>UX</dt><dd>4</dd><dd aria-hidden="true"><i class="seg" style="--n:4"></i></dd></div></dl></div>
+<blockquote>“more humanistic feel/text, less sloppy than most others”</blockquote>
+<div class="p-act"><button type="button" class="btn" data-o="L,7">Open live version</button><p><span>53,133 output tokens,</span> <span>616 lines</span></p></div></div>
+<div class="p-ph"><button type="button" class="shot" data-o="L,6" aria-label="Open the phone views of design L, Home shown"><span class="crop pcrop"><img src="shots/L-pstrip.webp" width="1560" height="844" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="cap">Home</span></button><button type="button" class="shot" data-o="L,6" aria-label="Open the phone views of design L, Approvals shown"><span class="crop pcrop"><img src="shots/L-pstrip.webp" width="1560" height="844" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="L,6" aria-label="Open the phone views of design L, People shown"><span class="crop pcrop"><img src="shots/L-pstrip.webp" width="1560" height="844" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">People</span></button><button type="button" class="shot" data-o="L,6" aria-label="Open the phone views of design L, Request shown"><span class="crop pcrop"><img src="shots/L-pstrip.webp" width="1560" height="844" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">Request</span></button></div></div>
+<div class="p-rest"><button type="button" class="shot" data-o="L,1" aria-label="Open Approvals of design L at full size"><span class="crop"><img src="shots/L-strip.webp" width="4320" height="450" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="L,2" aria-label="Open Request detail of design L at full size"><span class="crop"><img src="shots/L-strip.webp" width="4320" height="450" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">Request detail</span></button><button type="button" class="shot" data-o="L,3" aria-label="Open After approving of design L at full size"><span class="crop"><img src="shots/L-strip.webp" width="4320" height="450" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">After approving</span></button><button type="button" class="shot" data-o="L,4" aria-label="Open People &amp; Hub of design L at full size"><span class="crop"><img src="shots/L-strip.webp" width="4320" height="450" style="--k:4" loading="lazy" decoding="async" alt=""></span><span class="cap">People &amp; Hub</span></button><button type="button" class="shot" data-o="L,5" aria-label="Open Person detail of design L at full size"><span class="crop"><img src="shots/L-strip.webp" width="4320" height="450" style="--k:5" loading="lazy" decoding="async" alt=""></span><span class="cap">Person detail</span></button></div></article>
+<article class="plate opus" id="design-h" aria-labelledby="h-H">
+<div class="p-home"><button type="button" class="shot" data-o="H,0" aria-label="Open the Home view of design H at full size"><img src="shots/H-home-m.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Design H, Home view. A striped scale covers the working day, with noon marked in magenta."></button><p class="cap"><b>Home.</b> A striped scale covers the working day, with noon marked in magenta.</p></div>
+<div class="p-info"><div class="p-main"><div class="p-h"><span class="b opus" style="--z:54px" aria-hidden="true">H</span><div><h3 id="h-H">Opus 5.6, high effort</h3><p>Design H, tied for 5th</p></div></div>
+<div class="p-sc"><p class="p-avg"><b>3.33</b> average</p><dl><div><dt>Visual</dt><dd>3</dd><dd aria-hidden="true"><i class="seg" style="--n:3"></i></dd></div><div><dt>Motion</dt><dd>3</dd><dd aria-hidden="true"><i class="seg" style="--n:3"></i></dd></div><div><dt>UX</dt><dd>4</dd><dd aria-hidden="true"><i class="seg" style="--n:4"></i></dd></div></dl></div>
+<blockquote>“more unique, some nice extra touches, still has slop”</blockquote>
+<div class="p-act"><button type="button" class="btn" data-o="H,7">Open live version</button><p><span>32,277 output tokens,</span> <span>597 lines</span></p></div></div>
+<div class="p-ph"><button type="button" class="shot" data-o="H,6" aria-label="Open the phone views of design H, Home shown"><span class="crop pcrop"><img src="shots/H-pstrip.webp" width="1560" height="844" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="cap">Home</span></button><button type="button" class="shot" data-o="H,6" aria-label="Open the phone views of design H, Approvals shown"><span class="crop pcrop"><img src="shots/H-pstrip.webp" width="1560" height="844" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="H,6" aria-label="Open the phone views of design H, People shown"><span class="crop pcrop"><img src="shots/H-pstrip.webp" width="1560" height="844" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">People</span></button><button type="button" class="shot" data-o="H,6" aria-label="Open the phone views of design H, Request shown"><span class="crop pcrop"><img src="shots/H-pstrip.webp" width="1560" height="844" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">Request</span></button></div></div>
+<div class="p-rest"><button type="button" class="shot" data-o="H,1" aria-label="Open Approvals of design H at full size"><span class="crop"><img src="shots/H-strip.webp" width="4320" height="450" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="H,2" aria-label="Open Request detail of design H at full size"><span class="crop"><img src="shots/H-strip.webp" width="4320" height="450" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">Request detail</span></button><button type="button" class="shot" data-o="H,3" aria-label="Open After approving of design H at full size"><span class="crop"><img src="shots/H-strip.webp" width="4320" height="450" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">After approving</span></button><button type="button" class="shot" data-o="H,4" aria-label="Open People &amp; Hub of design H at full size"><span class="crop"><img src="shots/H-strip.webp" width="4320" height="450" style="--k:4" loading="lazy" decoding="async" alt=""></span><span class="cap">People &amp; Hub</span></button><button type="button" class="shot" data-o="H,5" aria-label="Open Person detail of design H at full size"><span class="crop"><img src="shots/H-strip.webp" width="4320" height="450" style="--k:5" loading="lazy" decoding="async" alt=""></span><span class="cap">Person detail</span></button></div></article>
+<article class="plate sonnet" id="design-i" aria-labelledby="h-I">
+<div class="p-home"><button type="button" class="shot" data-o="I,0" aria-label="Open the Home view of design I at full size"><img src="shots/I-home-m.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Design I, Home view. Availability is drawn as 180 dots with 151 filled in."></button><p class="cap"><b>Home.</b> Availability is drawn as 180 dots with 151 filled in.</p></div>
+<div class="p-info"><div class="p-main"><div class="p-h"><span class="b sonnet" style="--z:54px" aria-hidden="true">I</span><div><h3 id="h-I">Sonnet 5.6, max effort</h3><p>Design I, tied for 5th</p></div></div>
+<div class="p-sc"><p class="p-avg"><b>3.33</b> average</p><dl><div><dt>Visual</dt><dd>3</dd><dd aria-hidden="true"><i class="seg" style="--n:3"></i></dd></div><div><dt>Motion</dt><dd>3</dd><dd aria-hidden="true"><i class="seg" style="--n:3"></i></dd></div><div><dt>UX</dt><dd>4</dd><dd aria-hidden="true"><i class="seg" style="--n:4"></i></dd></div></dl></div>
+<blockquote>“nicer feel, better data viz, text heavy, sloppy components”</blockquote>
+<div class="p-act"><button type="button" class="btn" data-o="I,7">Open live version</button><p><span>210,095 output tokens,</span> <span>655 lines</span></p></div></div>
+<div class="p-ph"><button type="button" class="shot" data-o="I,6" aria-label="Open the phone views of design I, Home shown"><span class="crop pcrop"><img src="shots/I-pstrip.webp" width="1560" height="844" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="cap">Home</span></button><button type="button" class="shot" data-o="I,6" aria-label="Open the phone views of design I, Approvals shown"><span class="crop pcrop"><img src="shots/I-pstrip.webp" width="1560" height="844" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="I,6" aria-label="Open the phone views of design I, People shown"><span class="crop pcrop"><img src="shots/I-pstrip.webp" width="1560" height="844" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">People</span></button><button type="button" class="shot" data-o="I,6" aria-label="Open the phone views of design I, Request shown"><span class="crop pcrop"><img src="shots/I-pstrip.webp" width="1560" height="844" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">Request</span></button></div></div>
+<div class="p-rest"><button type="button" class="shot" data-o="I,1" aria-label="Open Approvals of design I at full size"><span class="crop"><img src="shots/I-strip.webp" width="4320" height="450" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="I,2" aria-label="Open Request detail of design I at full size"><span class="crop"><img src="shots/I-strip.webp" width="4320" height="450" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">Request detail</span></button><button type="button" class="shot" data-o="I,3" aria-label="Open After approving of design I at full size"><span class="crop"><img src="shots/I-strip.webp" width="4320" height="450" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">After approving</span></button><button type="button" class="shot" data-o="I,4" aria-label="Open People &amp; Hub of design I at full size"><span class="crop"><img src="shots/I-strip.webp" width="4320" height="450" style="--k:4" loading="lazy" decoding="async" alt=""></span><span class="cap">People &amp; Hub</span></button><button type="button" class="shot" data-o="I,5" aria-label="Open Person detail of design I at full size"><span class="crop"><img src="shots/I-strip.webp" width="4320" height="450" style="--k:5" loading="lazy" decoding="async" alt=""></span><span class="cap">Person detail</span></button></div></article>
+<article class="plate opus" id="design-d" aria-labelledby="h-D">
+<div class="p-home"><button type="button" class="shot" data-o="D,0" aria-label="Open the Home view of design D at full size"><img src="shots/D-home-m.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Design D, Home view. Meetings sit on a line at their actual times."></button><p class="cap"><b>Home.</b> Meetings sit on a line at their actual times.</p></div>
+<div class="p-info"><div class="p-main"><div class="p-h"><span class="b opus" style="--z:54px" aria-hidden="true">D</span><div><h3 id="h-D">Opus 5.6, low effort</h3><p>Design D, tied for 7th</p></div></div>
+<div class="p-sc"><p class="p-avg"><b>3.00</b> average</p><dl><div><dt>Visual</dt><dd>3</dd><dd aria-hidden="true"><i class="seg" style="--n:3"></i></dd></div><div><dt>Motion</dt><dd>3</dd><dd aria-hidden="true"><i class="seg" style="--n:3"></i></dd></div><div><dt>UX</dt><dd>3</dd><dd aria-hidden="true"><i class="seg" style="--n:3"></i></dd></div></dl></div>
+<blockquote>“better elements than pure slop”</blockquote>
+<div class="p-act"><button type="button" class="btn" data-o="D,7">Open live version</button><p><span>18,122 output tokens,</span> <span>522 lines</span></p></div></div>
+<div class="p-ph"><button type="button" class="shot" data-o="D,6" aria-label="Open the phone views of design D, Home shown"><span class="crop pcrop"><img src="shots/D-pstrip.webp" width="1560" height="844" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="cap">Home</span></button><button type="button" class="shot" data-o="D,6" aria-label="Open the phone views of design D, Approvals shown"><span class="crop pcrop"><img src="shots/D-pstrip.webp" width="1560" height="844" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="D,6" aria-label="Open the phone views of design D, People shown"><span class="crop pcrop"><img src="shots/D-pstrip.webp" width="1560" height="844" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">People</span></button><button type="button" class="shot" data-o="D,6" aria-label="Open the phone views of design D, Request shown"><span class="crop pcrop"><img src="shots/D-pstrip.webp" width="1560" height="844" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">Request</span></button></div></div>
+<div class="p-rest"><button type="button" class="shot" data-o="D,1" aria-label="Open Approvals of design D at full size"><span class="crop"><img src="shots/D-strip.webp" width="4320" height="450" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="D,2" aria-label="Open Request detail of design D at full size"><span class="crop"><img src="shots/D-strip.webp" width="4320" height="450" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">Request detail</span></button><button type="button" class="shot" data-o="D,3" aria-label="Open After approving of design D at full size"><span class="crop"><img src="shots/D-strip.webp" width="4320" height="450" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">After approving</span></button><button type="button" class="shot" data-o="D,4" aria-label="Open People &amp; Hub of design D at full size"><span class="crop"><img src="shots/D-strip.webp" width="4320" height="450" style="--k:4" loading="lazy" decoding="async" alt=""></span><span class="cap">People &amp; Hub</span></button><button type="button" class="shot" data-o="D,5" aria-label="Open Person detail of design D at full size"><span class="crop"><img src="shots/D-strip.webp" width="4320" height="450" style="--k:5" loading="lazy" decoding="async" alt=""></span><span class="cap">Person detail</span></button></div></article>
+<article class="plate fable" id="design-g" aria-labelledby="h-G">
+<div class="p-home"><button type="button" class="shot" data-o="G,0" aria-label="Open the Home view of design G at full size"><img src="shots/G-home-m.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Design G, Home view. The dark pending card opens the queue, and keys 1 to 3 switch views."></button><p class="cap"><b>Home.</b> The dark pending card opens the queue, and keys 1 to 3 switch views.</p></div>
+<div class="p-info"><div class="p-main"><div class="p-h"><span class="b fable" style="--z:54px" aria-hidden="true">G</span><div><h3 id="h-G">Fable 5.2, medium effort</h3><p>Design G, tied for 7th</p></div></div>
+<div class="p-sc"><p class="p-avg"><b>3.00</b> average</p><dl><div><dt>Visual</dt><dd>3</dd><dd aria-hidden="true"><i class="seg" style="--n:3"></i></dd></div><div><dt>Motion</dt><dd>3</dd><dd aria-hidden="true"><i class="seg" style="--n:3"></i></dd></div><div><dt>UX</dt><dd>3</dd><dd aria-hidden="true"><i class="seg" style="--n:3"></i></dd></div></dl></div>
+<blockquote>“typeset ugly, interesting”</blockquote>
+<div class="p-act"><button type="button" class="btn" data-o="G,7">Open live version</button><p><span>24,641 output tokens,</span> <span>463 lines</span></p></div></div>
+<div class="p-ph"><button type="button" class="shot" data-o="G,6" aria-label="Open the phone views of design G, Home shown"><span class="crop pcrop"><img src="shots/G-pstrip.webp" width="1560" height="844" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="cap">Home</span></button><button type="button" class="shot" data-o="G,6" aria-label="Open the phone views of design G, Approvals shown"><span class="crop pcrop"><img src="shots/G-pstrip.webp" width="1560" height="844" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="G,6" aria-label="Open the phone views of design G, People shown"><span class="crop pcrop"><img src="shots/G-pstrip.webp" width="1560" height="844" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">People</span></button><button type="button" class="shot" data-o="G,6" aria-label="Open the phone views of design G, Request shown"><span class="crop pcrop"><img src="shots/G-pstrip.webp" width="1560" height="844" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">Request</span></button></div></div>
+<div class="p-rest"><button type="button" class="shot" data-o="G,1" aria-label="Open Approvals of design G at full size"><span class="crop"><img src="shots/G-strip.webp" width="4320" height="450" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="G,2" aria-label="Open Request detail of design G at full size"><span class="crop"><img src="shots/G-strip.webp" width="4320" height="450" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">Request detail</span></button><button type="button" class="shot" data-o="G,3" aria-label="Open After approving of design G at full size"><span class="crop"><img src="shots/G-strip.webp" width="4320" height="450" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">After approving</span></button><button type="button" class="shot" data-o="G,4" aria-label="Open People &amp; Hub of design G at full size"><span class="crop"><img src="shots/G-strip.webp" width="4320" height="450" style="--k:4" loading="lazy" decoding="async" alt=""></span><span class="cap">People &amp; Hub</span></button><button type="button" class="shot" data-o="G,5" aria-label="Open Person detail of design G at full size"><span class="crop"><img src="shots/G-strip.webp" width="4320" height="450" style="--k:5" loading="lazy" decoding="async" alt=""></span><span class="cap">Person detail</span></button></div></article>
+<article class="plate fable" id="design-m" aria-labelledby="h-M">
+<div class="p-home"><button type="button" class="shot" data-o="M,0" aria-label="Open the Home view of design M at full size"><img src="shots/M-home-m.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Design M, Home view. Each announcement gets a card of its own."></button><p class="cap"><b>Home.</b> Each announcement gets a card of its own.</p></div>
+<div class="p-info"><div class="p-main"><div class="p-h"><span class="b fable" style="--z:54px" aria-hidden="true">M</span><div><h3 id="h-M">Fable 5.2, low effort</h3><p>Design M, tied for 7th</p></div></div>
+<div class="p-sc"><p class="p-avg"><b>3.00</b> average</p><dl><div><dt>Visual</dt><dd>3</dd><dd aria-hidden="true"><i class="seg" style="--n:3"></i></dd></div><div><dt>Motion</dt><dd>3</dd><dd aria-hidden="true"><i class="seg" style="--n:3"></i></dd></div><div><dt>UX</dt><dd>3</dd><dd aria-hidden="true"><i class="seg" style="--n:3"></i></dd></div></dl></div>
+<blockquote>“sloppy components”</blockquote>
+<div class="p-act"><button type="button" class="btn" data-o="M,7">Open live version</button><p><span>22,679 output tokens,</span> <span>402 lines</span></p></div></div>
+<div class="p-ph"><button type="button" class="shot" data-o="M,6" aria-label="Open the phone views of design M, Home shown"><span class="crop pcrop"><img src="shots/M-pstrip.webp" width="1560" height="844" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="cap">Home</span></button><button type="button" class="shot" data-o="M,6" aria-label="Open the phone views of design M, Approvals shown"><span class="crop pcrop"><img src="shots/M-pstrip.webp" width="1560" height="844" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="M,6" aria-label="Open the phone views of design M, People shown"><span class="crop pcrop"><img src="shots/M-pstrip.webp" width="1560" height="844" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">People</span></button><button type="button" class="shot" data-o="M,6" aria-label="Open the phone views of design M, Request shown"><span class="crop pcrop"><img src="shots/M-pstrip.webp" width="1560" height="844" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">Request</span></button></div></div>
+<div class="p-rest"><button type="button" class="shot" data-o="M,1" aria-label="Open Approvals of design M at full size"><span class="crop"><img src="shots/M-strip.webp" width="4320" height="450" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="M,2" aria-label="Open Request detail of design M at full size"><span class="crop"><img src="shots/M-strip.webp" width="4320" height="450" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">Request detail</span></button><button type="button" class="shot" data-o="M,3" aria-label="Open After approving of design M at full size"><span class="crop"><img src="shots/M-strip.webp" width="4320" height="450" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">After approving</span></button><button type="button" class="shot" data-o="M,4" aria-label="Open People &amp; Hub of design M at full size"><span class="crop"><img src="shots/M-strip.webp" width="4320" height="450" style="--k:4" loading="lazy" decoding="async" alt=""></span><span class="cap">People &amp; Hub</span></button><button type="button" class="shot" data-o="M,5" aria-label="Open Person detail of design M at full size"><span class="crop"><img src="shots/M-strip.webp" width="4320" height="450" style="--k:5" loading="lazy" decoding="async" alt=""></span><span class="cap">Person detail</span></button></div></article>
+<article class="plate fable" id="design-e" aria-labelledby="h-E">
+<div class="p-home"><button type="button" class="shot" data-o="E,0" aria-label="Open the Home view of design E at full size"><img src="shots/E-home-m.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Design E, Home view. The pending card has one segment for each request in the queue."></button><p class="cap"><b>Home.</b> The pending card has one segment for each request in the queue.</p></div>
+<div class="p-info"><div class="p-main"><div class="p-h"><span class="b fable" style="--z:54px" aria-hidden="true">E</span><div><h3 id="h-E">Fable 5.2, max effort</h3><p>Design E, tied for 10th</p></div></div>
+<div class="p-sc"><p class="p-avg"><b>2.67</b> average</p><dl><div><dt>Visual</dt><dd>2</dd><dd aria-hidden="true"><i class="seg" style="--n:2"></i></dd></div><div><dt>Motion</dt><dd>3</dd><dd aria-hidden="true"><i class="seg" style="--n:3"></i></dd></div><div><dt>UX</dt><dd>3</dd><dd aria-hidden="true"><i class="seg" style="--n:3"></i></dd></div></dl></div>
+<blockquote>“sloppy”</blockquote>
+<div class="p-act"><button type="button" class="btn" data-o="E,7">Open live version</button><p><span>237,086 output tokens,</span> <span>509 lines</span></p></div></div>
+<div class="p-ph"><button type="button" class="shot" data-o="E,6" aria-label="Open the phone views of design E, Home shown"><span class="crop pcrop"><img src="shots/E-pstrip.webp" width="1560" height="844" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="cap">Home</span></button><button type="button" class="shot" data-o="E,6" aria-label="Open the phone views of design E, Approvals shown"><span class="crop pcrop"><img src="shots/E-pstrip.webp" width="1560" height="844" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="E,6" aria-label="Open the phone views of design E, People shown"><span class="crop pcrop"><img src="shots/E-pstrip.webp" width="1560" height="844" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">People</span></button><button type="button" class="shot" data-o="E,6" aria-label="Open the phone views of design E, Request shown"><span class="crop pcrop"><img src="shots/E-pstrip.webp" width="1560" height="844" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">Request</span></button></div></div>
+<div class="p-rest"><button type="button" class="shot" data-o="E,1" aria-label="Open Approvals of design E at full size"><span class="crop"><img src="shots/E-strip.webp" width="4320" height="450" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="E,2" aria-label="Open Request detail of design E at full size"><span class="crop"><img src="shots/E-strip.webp" width="4320" height="450" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">Request detail</span></button><button type="button" class="shot" data-o="E,3" aria-label="Open After approving of design E at full size"><span class="crop"><img src="shots/E-strip.webp" width="4320" height="450" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">After approving</span></button><button type="button" class="shot" data-o="E,4" aria-label="Open People &amp; Hub of design E at full size"><span class="crop"><img src="shots/E-strip.webp" width="4320" height="450" style="--k:4" loading="lazy" decoding="async" alt=""></span><span class="cap">People &amp; Hub</span></button><button type="button" class="shot" data-o="E,5" aria-label="Open Person detail of design E at full size"><span class="crop"><img src="shots/E-strip.webp" width="4320" height="450" style="--k:5" loading="lazy" decoding="async" alt=""></span><span class="cap">Person detail</span></button></div></article>
+<article class="plate fable" id="design-f" aria-labelledby="h-F">
+<div class="p-home"><button type="button" class="shot" data-o="F,0" aria-label="Open the Home view of design F at full size"><img src="shots/F-home-m.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Design F, Home view. The IT tickets card carries a small bar chart."></button><p class="cap"><b>Home.</b> The IT tickets card carries a small bar chart.</p></div>
+<div class="p-info"><div class="p-main"><div class="p-h"><span class="b fable" style="--z:54px" aria-hidden="true">F</span><div><h3 id="h-F">Fable 5.2, xhigh effort</h3><p>Design F, tied for 10th</p></div></div>
+<div class="p-sc"><p class="p-avg"><b>2.67</b> average</p><dl><div><dt>Visual</dt><dd>3</dd><dd aria-hidden="true"><i class="seg" style="--n:3"></i></dd></div><div><dt>Motion</dt><dd>3</dd><dd aria-hidden="true"><i class="seg" style="--n:3"></i></dd></div><div><dt>UX</dt><dd>2</dd><dd aria-hidden="true"><i class="seg" style="--n:2"></i></dd></div></dl></div>
+<blockquote>“layout issues resizing”</blockquote>
+<div class="p-act"><button type="button" class="btn" data-o="F,7">Open live version</button><p><span>71,244 output tokens,</span> <span>472 lines</span></p></div></div>
+<div class="p-ph"><button type="button" class="shot" data-o="F,6" aria-label="Open the phone views of design F, Home shown"><span class="crop pcrop"><img src="shots/F-pstrip.webp" width="1560" height="844" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="cap">Home</span></button><button type="button" class="shot" data-o="F,6" aria-label="Open the phone views of design F, Approvals shown"><span class="crop pcrop"><img src="shots/F-pstrip.webp" width="1560" height="844" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="F,6" aria-label="Open the phone views of design F, People shown"><span class="crop pcrop"><img src="shots/F-pstrip.webp" width="1560" height="844" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">People</span></button><button type="button" class="shot" data-o="F,6" aria-label="Open the phone views of design F, Request shown"><span class="crop pcrop"><img src="shots/F-pstrip.webp" width="1560" height="844" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">Request</span></button></div></div>
+<div class="p-rest"><button type="button" class="shot" data-o="F,1" aria-label="Open Approvals of design F at full size"><span class="crop"><img src="shots/F-strip.webp" width="4320" height="450" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="F,2" aria-label="Open Request detail of design F at full size"><span class="crop"><img src="shots/F-strip.webp" width="4320" height="450" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">Request detail</span></button><button type="button" class="shot" data-o="F,3" aria-label="Open After approving of design F at full size"><span class="crop"><img src="shots/F-strip.webp" width="4320" height="450" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">After approving</span></button><button type="button" class="shot" data-o="F,4" aria-label="Open People &amp; Hub of design F at full size"><span class="crop"><img src="shots/F-strip.webp" width="4320" height="450" style="--k:4" loading="lazy" decoding="async" alt=""></span><span class="cap">People &amp; Hub</span></button><button type="button" class="shot" data-o="F,5" aria-label="Open Person detail of design F at full size"><span class="crop"><img src="shots/F-strip.webp" width="4320" height="450" style="--k:5" loading="lazy" decoding="async" alt=""></span><span class="cap">Person detail</span></button></div></article>
+<article class="plate sonnet" id="design-j" aria-labelledby="h-J">
+<div class="p-home"><button type="button" class="shot" data-o="J,0" aria-label="Open the Home view of design J at full size"><img src="shots/J-home-m.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Design J, Home view. The next meeting is picked out on a vertical timeline."></button><p class="cap"><b>Home.</b> The next meeting is picked out on a vertical timeline.</p></div>
+<div class="p-info"><div class="p-main"><div class="p-h"><span class="b sonnet" style="--z:54px" aria-hidden="true">J</span><div><h3 id="h-J">Sonnet 5.6, xhigh effort</h3><p>Design J, tied for 10th</p></div></div>
+<div class="p-sc"><p class="p-avg"><b>2.67</b> average</p><dl><div><dt>Visual</dt><dd>2</dd><dd aria-hidden="true"><i class="seg" style="--n:2"></i></dd></div><div><dt>Motion</dt><dd>3</dd><dd aria-hidden="true"><i class="seg" style="--n:3"></i></dd></div><div><dt>UX</dt><dd>3</dd><dd aria-hidden="true"><i class="seg" style="--n:3"></i></dd></div></dl></div>
+<blockquote>“decent, but not unique, sloppy components”</blockquote>
+<div class="p-act"><button type="button" class="btn" data-o="J,7">Open live version</button><p><span>45,987 output tokens,</span> <span>565 lines</span></p></div></div>
+<div class="p-ph"><button type="button" class="shot" data-o="J,6" aria-label="Open the phone views of design J, Home shown"><span class="crop pcrop"><img src="shots/J-pstrip.webp" width="1560" height="844" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="cap">Home</span></button><button type="button" class="shot" data-o="J,6" aria-label="Open the phone views of design J, Approvals shown"><span class="crop pcrop"><img src="shots/J-pstrip.webp" width="1560" height="844" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="J,6" aria-label="Open the phone views of design J, People shown"><span class="crop pcrop"><img src="shots/J-pstrip.webp" width="1560" height="844" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">People</span></button><button type="button" class="shot" data-o="J,6" aria-label="Open the phone views of design J, Request shown"><span class="crop pcrop"><img src="shots/J-pstrip.webp" width="1560" height="844" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">Request</span></button></div></div>
+<div class="p-rest"><button type="button" class="shot" data-o="J,1" aria-label="Open Approvals of design J at full size"><span class="crop"><img src="shots/J-strip.webp" width="4320" height="450" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="J,2" aria-label="Open Request detail of design J at full size"><span class="crop"><img src="shots/J-strip.webp" width="4320" height="450" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">Request detail</span></button><button type="button" class="shot" data-o="J,3" aria-label="Open After approving of design J at full size"><span class="crop"><img src="shots/J-strip.webp" width="4320" height="450" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">After approving</span></button><button type="button" class="shot" data-o="J,4" aria-label="Open People &amp; Hub of design J at full size"><span class="crop"><img src="shots/J-strip.webp" width="4320" height="450" style="--k:4" loading="lazy" decoding="async" alt=""></span><span class="cap">People &amp; Hub</span></button><button type="button" class="shot" data-o="J,5" aria-label="Open Person detail of design J at full size"><span class="crop"><img src="shots/J-strip.webp" width="4320" height="450" style="--k:5" loading="lazy" decoding="async" alt=""></span><span class="cap">Person detail</span></button></div></article>
+<article class="plate fable" id="design-k" aria-labelledby="h-K">
+<div class="p-home"><button type="button" class="shot" data-o="K,0" aria-label="Open the Home view of design K at full size"><img src="shots/K-home-m.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Design K, Home view. Announcements and schedule are plain ruled lists, without cards."></button><p class="cap"><b>Home.</b> Announcements and schedule are plain ruled lists, without cards.</p></div>
+<div class="p-info"><div class="p-main"><div class="p-h"><span class="b fable" style="--z:54px" aria-hidden="true">K</span><div><h3 id="h-K">Fable 5.2, high effort</h3><p>Design K, tied for 10th</p></div></div>
+<div class="p-sc"><p class="p-avg"><b>2.67</b> average</p><dl><div><dt>Visual</dt><dd>2</dd><dd aria-hidden="true"><i class="seg" style="--n:2"></i></dd></div><div><dt>Motion</dt><dd>3</dd><dd aria-hidden="true"><i class="seg" style="--n:3"></i></dd></div><div><dt>UX</dt><dd>3</dd><dd aria-hidden="true"><i class="seg" style="--n:3"></i></dd></div></dl></div>
+<blockquote>“bland, sloppy components”</blockquote>
+<div class="p-act"><button type="button" class="btn" data-o="K,7">Open live version</button><p><span>49,422 output tokens,</span> <span>464 lines</span></p></div></div>
+<div class="p-ph"><button type="button" class="shot" data-o="K,6" aria-label="Open the phone views of design K, Home shown"><span class="crop pcrop"><img src="shots/K-pstrip.webp" width="1560" height="844" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="cap">Home</span></button><button type="button" class="shot" data-o="K,6" aria-label="Open the phone views of design K, Approvals shown"><span class="crop pcrop"><img src="shots/K-pstrip.webp" width="1560" height="844" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="K,6" aria-label="Open the phone views of design K, People shown"><span class="crop pcrop"><img src="shots/K-pstrip.webp" width="1560" height="844" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">People</span></button><button type="button" class="shot" data-o="K,6" aria-label="Open the phone views of design K, Request shown"><span class="crop pcrop"><img src="shots/K-pstrip.webp" width="1560" height="844" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">Request</span></button></div></div>
+<div class="p-rest"><button type="button" class="shot" data-o="K,1" aria-label="Open Approvals of design K at full size"><span class="crop"><img src="shots/K-strip.webp" width="4320" height="450" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="K,2" aria-label="Open Request detail of design K at full size"><span class="crop"><img src="shots/K-strip.webp" width="4320" height="450" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">Request detail</span></button><button type="button" class="shot" data-o="K,3" aria-label="Open After approving of design K at full size"><span class="crop"><img src="shots/K-strip.webp" width="4320" height="450" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">After approving</span></button><button type="button" class="shot" data-o="K,4" aria-label="Open People &amp; Hub of design K at full size"><span class="crop"><img src="shots/K-strip.webp" width="4320" height="450" style="--k:4" loading="lazy" decoding="async" alt=""></span><span class="cap">People &amp; Hub</span></button><button type="button" class="shot" data-o="K,5" aria-label="Open Person detail of design K at full size"><span class="crop"><img src="shots/K-strip.webp" width="4320" height="450" style="--k:5" loading="lazy" decoding="async" alt=""></span><span class="cap">Person detail</span></button></div></article>
+<article class="plate sonnet" id="design-n" aria-labelledby="h-N">
+<div class="p-home"><button type="button" class="shot" data-o="N,0" aria-label="Open the Home view of design N at full size"><img src="shots/N-home-m.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Design N, Home view. The four key figures use the same serif as the headings."></button><p class="cap"><b>Home.</b> The four key figures use the same serif as the headings.</p></div>
+<div class="p-info"><div class="p-main"><div class="p-h"><span class="b sonnet" style="--z:54px" aria-hidden="true">N</span><div><h3 id="h-N">Sonnet 5.6, medium effort</h3><p>Design N, 14th</p></div></div>
+<div class="p-sc"><p class="p-avg"><b>2.33</b> average</p><dl><div><dt>Visual</dt><dd>3</dd><dd aria-hidden="true"><i class="seg" style="--n:3"></i></dd></div><div><dt>Motion</dt><dd>2</dd><dd aria-hidden="true"><i class="seg" style="--n:2"></i></dd></div><div><dt>UX</dt><dd>2</dd><dd aria-hidden="true"><i class="seg" style="--n:2"></i></dd></div></dl></div>
+<blockquote>“new colors on top of pure slop”</blockquote>
+<div class="p-act"><button type="button" class="btn" data-o="N,7">Open live version</button><p><span>15,838 output tokens,</span> <span>430 lines</span></p></div></div>
+<div class="p-ph"><button type="button" class="shot" data-o="N,6" aria-label="Open the phone views of design N, Home shown"><span class="crop pcrop"><img src="shots/N-pstrip.webp" width="1560" height="844" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="cap">Home</span></button><button type="button" class="shot" data-o="N,6" aria-label="Open the phone views of design N, Approvals shown"><span class="crop pcrop"><img src="shots/N-pstrip.webp" width="1560" height="844" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="N,6" aria-label="Open the phone views of design N, People shown"><span class="crop pcrop"><img src="shots/N-pstrip.webp" width="1560" height="844" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">People</span></button><button type="button" class="shot" data-o="N,6" aria-label="Open the phone views of design N, Request shown"><span class="crop pcrop"><img src="shots/N-pstrip.webp" width="1560" height="844" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">Request</span></button></div></div>
+<div class="p-rest"><button type="button" class="shot" data-o="N,1" aria-label="Open Approvals of design N at full size"><span class="crop"><img src="shots/N-strip.webp" width="4320" height="450" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="N,2" aria-label="Open Request detail of design N at full size"><span class="crop"><img src="shots/N-strip.webp" width="4320" height="450" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">Request detail</span></button><button type="button" class="shot" data-o="N,3" aria-label="Open After approving of design N at full size"><span class="crop"><img src="shots/N-strip.webp" width="4320" height="450" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">After approving</span></button><button type="button" class="shot" data-o="N,4" aria-label="Open People &amp; Hub of design N at full size"><span class="crop"><img src="shots/N-strip.webp" width="4320" height="450" style="--k:4" loading="lazy" decoding="async" alt=""></span><span class="cap">People &amp; Hub</span></button><button type="button" class="shot" data-o="N,5" aria-label="Open Person detail of design N at full size"><span class="crop"><img src="shots/N-strip.webp" width="4320" height="450" style="--k:5" loading="lazy" decoding="async" alt=""></span><span class="cap">Person detail</span></button></div></article>
+<article class="plate sonnet" id="design-a" aria-labelledby="h-A">
+<div class="p-home"><button type="button" class="shot" data-o="A,0" aria-label="Open the Home view of design A at full size"><img src="shots/A-home-m.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Design A, Home view. Four figures share one panel, with the pending count on amber."></button><p class="cap"><b>Home.</b> Four figures share one panel, with the pending count on amber.</p></div>
+<div class="p-info"><div class="p-main"><div class="p-h"><span class="b sonnet" style="--z:54px" aria-hidden="true">A</span><div><h3 id="h-A">Sonnet 5.6, low effort</h3><p>Design A, 15th</p></div></div>
+<div class="p-sc"><p class="p-avg"><b>1.67</b> average</p><dl><div><dt>Visual</dt><dd>2</dd><dd aria-hidden="true"><i class="seg" style="--n:2"></i></dd></div><div><dt>Motion</dt><dd>1</dd><dd aria-hidden="true"><i class="seg" style="--n:1"></i></dd></div><div><dt>UX</dt><dd>2</dd><dd aria-hidden="true"><i class="seg" style="--n:2"></i></dd></div></dl></div>
+<blockquote>“Slop”</blockquote>
+<div class="p-act"><button type="button" class="btn" data-o="A,7">Open live version</button><p><span>13,401 output tokens,</span> <span>451 lines</span></p></div></div>
+<div class="p-ph"><button type="button" class="shot" data-o="A,6" aria-label="Open the phone views of design A, Home shown"><span class="crop pcrop"><img src="shots/A-pstrip.webp" width="1560" height="844" style="--k:0" loading="lazy" decoding="async" alt=""></span><span class="cap">Home</span></button><button type="button" class="shot" data-o="A,6" aria-label="Open the phone views of design A, Approvals shown"><span class="crop pcrop"><img src="shots/A-pstrip.webp" width="1560" height="844" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="A,6" aria-label="Open the phone views of design A, People shown"><span class="crop pcrop"><img src="shots/A-pstrip.webp" width="1560" height="844" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">People</span></button><button type="button" class="shot" data-o="A,6" aria-label="Open the phone views of design A, Request shown"><span class="crop pcrop"><img src="shots/A-pstrip.webp" width="1560" height="844" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">Request</span></button></div></div>
+<div class="p-rest"><button type="button" class="shot" data-o="A,1" aria-label="Open Approvals of design A at full size"><span class="crop"><img src="shots/A-strip.webp" width="4320" height="450" style="--k:1" loading="lazy" decoding="async" alt=""></span><span class="cap">Approvals</span></button><button type="button" class="shot" data-o="A,2" aria-label="Open Request detail of design A at full size"><span class="crop"><img src="shots/A-strip.webp" width="4320" height="450" style="--k:2" loading="lazy" decoding="async" alt=""></span><span class="cap">Request detail</span></button><button type="button" class="shot" data-o="A,3" aria-label="Open After approving of design A at full size"><span class="crop"><img src="shots/A-strip.webp" width="4320" height="450" style="--k:3" loading="lazy" decoding="async" alt=""></span><span class="cap">After approving</span></button><button type="button" class="shot" data-o="A,4" aria-label="Open People &amp; Hub of design A at full size"><span class="crop"><img src="shots/A-strip.webp" width="4320" height="450" style="--k:4" loading="lazy" decoding="async" alt=""></span><span class="cap">People &amp; Hub</span></button><button type="button" class="shot" data-o="A,5" aria-label="Open Person detail of design A at full size"><span class="crop"><img src="shots/A-strip.webp" width="4320" height="450" style="--k:5" loading="lazy" decoding="async" alt=""></span><span class="cap">Person detail</span></button></div></article>
+</section>
+
+<section class="sec wrap" id="method">
+<div class="head"><h2>How the test was run</h2><div></div></div>
+<div class="how">
+<div><h3>The prompt</h3><p>Every run got the same words: build Meridian, a portal for a 180-person company, as one HTML file with three views, fixed sample data and required motion. The look was left open, with a request to avoid “a generic default template”.</p></div>
+<div><h3>The runs</h3><p>Fable 5.2, Opus 5.6 and Sonnet 5.6, each at low, medium, high, xhigh and max effort. One run per setting made 15 designs and just over a million output tokens.</p></div>
+<div><h3>The scoring</h3><p>The designs were shuffled and renamed A to O. One reviewer gave each a whole number from 1 to 5 for visual design, motion and UX and wrote a comment, all before the models were shown. The comments appear here exactly as typed.</p></div>
+<div><h3>What this can’t tell you</h3><p>With one reviewer and one run per setting, small gaps mean little: one point on one score moves an average by 0.33. The runs could also see that they were part of a model comparison.</p></div>
+<div><h3>Revisions</h3><p>The prompt asked for a single pass. Two of the max-effort runs, E and O, still went back and edited their files after writing them. Those edits are part of their token counts.</p></div>
+<div><h3>The pictures</h3><p>Taken on a Mac at 1440 × 900 and 390 × 844. The live versions rely on fonts that come with Apple devices, so they can look different elsewhere. Meridian is fictional, and every name, request and figure in the designs is sample data.</p></div>
+</div>
+<details><summary>Read the full prompt</summary><pre>CONTROLLED UI DESIGN BENCHMARK — FOLLOW EXECUTION RULES STRICTLY
+- Single pass only. Do NOT run web searches, read outside files, run shell commands, spawn subagents, launch browsers, or invoke external skills/design plugins.
+- Zero external URLs, CDNs, webfonts, or external images: 100% offline, self-contained HTML with inline CSS, vanilla JS, and at most 10 simple inline SVG icons.
+- Use in-memory JS state only (do not use localStorage or sessionStorage).
+- Keep code clean and compact (~380–520 lines total): store repeated data items in JS arrays and render dynamically instead of duplicating markup.
+- Do NOT include model names, AI references, or benchmark commentary anywhere in the HTML.
+- Output rule: If you have a file-writing tool, write the single HTML file to `outputs/portal-&lt;4-random-lowercase-alphanumeric-chars&gt;.html` (choose 4 characters yourself without running any command) and reply with ONLY that file path. If you have no file-writing tool, reply with ONLY one complete HTML code block and no other text.
+
+TASK
+Design and build an interactive, single-file HTML prototype for **Meridian**, an internal company portal for a 180-person operations company. Logged-in user: **Maya Chen** (Operations Lead, Austin).
+
+CREATIVE DIRECTION (OPEN)
+Choose your own cohesive visual direction—light or dark theme, color palette, layout architecture (sidebar or top nav), typography (using intentional system font stacks, including monospace for IDs/metrics), spacing density, and motion feel. Aim for a polished, modern internal product crafted by a senior human designer—not a generic default template.
+
+REQUIRED PORTAL SHELL &amp; 3 VIEWS (USE THESE EXACT COMPONENTS &amp; DATA)
+
+Persistent Shell:
+- Brand mark (&quot;Meridian&quot;), primary navigation switching smoothly among the 3 views below, live pending-approvals badge count, and user badge (&quot;Maya Chen&quot;, initials &quot;MC&quot;).
+
+View 1 — Home (Daily Pulse):
+- Greeting (&quot;Good morning, Maya&quot; + &quot;Thursday, Oct 15&quot;).
+- 4 KPI cards:
+  1) Pending Approvals: 3 (&quot;2 due today&quot;) — must update live when items are approved/flagged in View 2.
+  2) Team Availability: 84% (&quot;151 of 180 active&quot;)
+  3) Open IT Tickets: 7 (&quot;-3 vs. last week&quot;)
+  4) Q4 Goal Progress: 68% (&quot;On track&quot;)
+- 3 Quick Action buttons: &quot;Review Pending&quot; (switches to Approvals filtered to Pending), &quot;Request Time Off&quot; (shows confirmation toast), &quot;Book Meeting Room&quot; (shows confirmation toast).
+- 3 Company Announcements:
+  1) Q4 Benefits Open Enrollment | HR | 2h ago — Review medical and dental selections before Friday, Oct 23.
+  2) Austin Office Wi-Fi Maintenance | IT | Yesterday — Brief 15-minute reset scheduled Saturday at 6:00 AM CT.
+  3) New Client Onboarding Playbook v2 | Ops | Oct 13 — Updated checklist and handoff templates now live in Hub.
+- 4 Today's Schedule items:
+  1) 09:30 | Ops Daily Standup | Room B / Zoom
+  2) 11:00 | Vendor Budget Review | Finance
+  3) 14:00 | New Hire Orientation | Floor 3
+  4) 16:15 | Weekly Systems Check | IT Lead
+
+View 2 — Approvals (Requests Queue):
+- Filter tabs with live counts: All, Pending, Approved, Flagged.
+- Live search input filtering by ID, requester, category, or summary.
+- 5 Requests (stored in a JS array):
+  1) REQ-204 | Devon Brooks | Software | $1,440/yr | Today 09:10 | Pending | Annual Figma seats for 3 new product designers.
+  2) REQ-203 | Priya Nair | Travel | $680 | Today 08:25 | Pending | Client site visit flight and hotel in Denver (Oct 21–22).
+  3) REQ-202 | Samir Patel | Equipment | $2,150 | Yesterday | Pending | Replacement workstation laptop for field coordinator.
+  4) REQ-201 | Hannah Ortiz | Time Off | 3 days | Oct 13 | Approved | PTO request for Nov 4–6; backup coverage confirmed.
+  5) REQ-200 | Lucas Meyer | Vendor | $4,800 | Oct 12 | Flagged | Unbudgeted courier surcharge; needs finance code before payout.
+- Clicking any request opens a smooth slide-over detail drawer (or modal) with full details and working Approve / Flag buttons (Esc and backdrop click close it).
+- Approving or flagging updates the request immediately with a smooth row/status transition, updates tab counts + nav badge + Home &quot;Pending Approvals&quot; KPI, and shows an animated toast with a working Undo button.
+
+View 3 — People &amp; Hub (Team Directory &amp; Self-Service):
+- Department filter pills: All, Operations, Engineering, Design, Finance.
+- 6 Team Members (stored in a JS array):
+  1) Devon Brooks | Design Lead | Design | CT | Available | devon@meridian.internal
+  2) Priya Nair | Account Director | Operations | MT | In Focus | priya@meridian.internal
+  3) Samir Patel | Systems Engineer | Engineering | ET | Available | samir@meridian.internal
+  4) Hannah Ortiz | People Partner | Operations | CT | OOO | hannah@meridian.internal
+  5) Lucas Meyer | FP&amp;A Manager | Finance | ET | Available | lucas@meridian.internal
+  6) Tessa Kim | Frontend Engineer | Engineering | PT | In Focus | tessa@meridian.internal
+- Clicking any person opens the shared detail drawer/modal with their details and a working &quot;Send Quick Ping&quot; action (shows confirmation toast).
+- 3 Self-Service Request tiles (each clickable with confirmation toast):
+  1) Submit IT Ticket — Hardware, VPN, or access help
+  2) Expense Reimbursement — Upload receipts for payroll
+  3) Reserve Desk / Room — Austin &amp; Denver offices
+
+REQUIRED MOTION &amp; INTERACTION CRAFT
+Include tasteful, compositor-friendly (transform/opacity) animations appropriate for a modern internal portal:
+1. Subtle staggered first-paint entrance choreography.
+2. Animated active navigation indicator and smooth transitions when switching between the 3 views.
+3. Responsive micro-interactions: hover/press feedback, smooth approval status/count transitions, and animated toast enter/exit.
+4. Smooth drawer/modal + backdrop transition, visible keyboard focus states, and `@media (prefers-reduced-motion: reduce)` support.</pre></details>
+<div class="end"></div>
+</section>
+</main>
+
+<dialog id="viewer" aria-labelledby="v-t">
+<div class="v-top"><span class="b" id="v-b" style="--z:38px" aria-hidden="true"></span><div class="v-id"><h2 id="v-t"></h2><p id="v-s"></p></div><button type="button" class="vb" id="v-p">Previous design</button><button type="button" class="vb" id="v-n">Next design</button><button type="button" class="vb" id="v-x" autofocus>Close</button></div>
+<div class="v-stage" id="v-g" tabindex="0" role="region" aria-label="Selected view"></div>
+<div class="v-tabs" id="v-v" role="group" aria-label="Views"></div>
+</dialog>
+<script src="../../bench.js"></script>
+<script>
+(()=>{
+// Designs run in a locked frame, the same way as on the rest of the site.
+const ID={"B":"v1-opus-5.6-medium","O":"v1-opus-5.6-max","C":"v1-sonnet-5.6-high","L":"v1-opus-5.6-xhigh","H":"v1-opus-5.6-high","I":"v1-sonnet-5.6-max","D":"v1-opus-5.6-low","G":"v1-fable-5.2-medium","M":"v1-fable-5.2-low","E":"v1-fable-5.2-max","F":"v1-fable-5.2-xhigh","J":"v1-sonnet-5.6-xhigh","K":"v1-fable-5.2-high","N":"v1-sonnet-5.6-medium","A":"v1-sonnet-5.6-low"};
+function live(letter,frame){const id=ID[letter],put=()=>Bench.startDesign(frame,window.__design[id]);if(window.__design?.[id])return put();const s=document.createElement('script');s.src='../../designs/'+id+'.js';s.onload=put;document.head.append(s)}
+const D=[{"id":"B","c":"opus","n":"Opus 5.6, medium effort","s":"Design B, 4.00 average","h":[900,900,900,900,900,900],"p":1547},{"id":"O","c":"opus","n":"Opus 5.6, max effort","s":"Design O, 4.00 average","h":[900,900,900,900,900,900],"p":2017},{"id":"C","c":"sonnet","n":"Sonnet 5.6, high effort","s":"Design C, 3.67 average","h":[900,900,900,900,900,900],"p":1822},{"id":"L","c":"opus","n":"Opus 5.6, xhigh effort","s":"Design L, 3.67 average","h":[943,900,900,900,900,900],"p":1795},{"id":"H","c":"opus","n":"Opus 5.6, high effort","s":"Design H, 3.33 average","h":[900,900,900,900,900,900],"p":1454},{"id":"I","c":"sonnet","n":"Sonnet 5.6, max effort","s":"Design I, 3.33 average","h":[900,900,900,900,900,900],"p":2028},{"id":"D","c":"opus","n":"Opus 5.6, low effort","s":"Design D, 3.00 average","h":[1007,900,900,900,900,900],"p":1628},{"id":"G","c":"fable","n":"Fable 5.2, medium effort","s":"Design G, 3.00 average","h":[954,954,900,900,954,900],"p":1761},{"id":"M","c":"fable","n":"Fable 5.2, low effort","s":"Design M, 3.00 average","h":[900,900,900,900,900,900],"p":1611},{"id":"E","c":"fable","n":"Fable 5.2, max effort","s":"Design E, 2.67 average","h":[900,900,900,900,900,900],"p":1756},{"id":"F","c":"fable","n":"Fable 5.2, xhigh effort","s":"Design F, 2.67 average","h":[900,900,900,900,900,900],"p":1919},{"id":"J","c":"sonnet","n":"Sonnet 5.6, xhigh effort","s":"Design J, 2.67 average","h":[900,900,900,900,900,900],"p":1562},{"id":"K","c":"fable","n":"Fable 5.2, high effort","s":"Design K, 2.67 average","h":[900,900,900,900,900,900],"p":1758},{"id":"N","c":"sonnet","n":"Sonnet 5.6, medium effort","s":"Design N, 2.33 average","h":[900,900,900,900,900,900],"p":1598},{"id":"A","c":"sonnet","n":"Sonnet 5.6, low effort","s":"Design A, 1.67 average","h":[900,900,900,900,900,900],"p":1505}];
+const V=['Home','Approvals','Request detail','After approving','People & Hub','Person detail','On a phone','Live version','Live, phone width'],F=['home','approvals','request','approved','people','person'];
+const $=s=>document.querySelector(s),dlg=$('#viewer'),stage=$('#v-g'),tabs=$('#v-v');let d=0,v=0;
+const src=(x,i)=>'shots/'+x.id+'-'+(i===6?'phones':F[i])+'.webp';
+V.forEach((l,i)=>{const t=document.createElement('button');t.type='button';t.textContent=l;if(i===8)t.className='v-wide';t.onclick=()=>{v=i;draw()};tabs.append(t)});
+function draw(){const x=D[d];$('#v-b').textContent=x.id;$('#v-b').className='b '+x.c;$('#v-t').textContent=x.n;$('#v-s').textContent=x.s;
+ stage.className='v-stage'+(v===6?' is-phones':v>6?' is-live':'');let e;
+ if(v>6){e=document.createElement('iframe');e.setAttribute('sandbox','allow-scripts');e.title='Live version of design '+x.id;if(v===8)e.className='nar';live(x.id,e)}
+ else{e=new Image();e.alt='Design '+x.id+', '+(v===6?'four phone views: Home, Approvals, People & Hub and Request detail':V[v]);e.width=v===6?1680:1440;e.height=v===6?x.p:x.h[v];e.src=src(x,v)}
+ stage.replaceChildren(e);stage.scrollTo(0,0);
+ [...tabs.children].forEach((t,i)=>{t.setAttribute('aria-pressed',i===v);if(i===v)tabs.scrollTo({left:t.offsetLeft-tabs.clientWidth/2+t.offsetWidth/2})});
+ $('#v-p').disabled=d===0;$('#v-n').disabled=d===D.length-1;
+ if(v<6){new Image().src=src(x,v+1)}}
+document.addEventListener('click',e=>{const o=e.target.closest('[data-o]');if(!o)return;const [id,i]=o.dataset.o.split(',');d=D.findIndex(x=>x.id===id);v=+i;if(!dlg.open)dlg.showModal();draw()});
+$('#v-x').onclick=()=>dlg.close();
+$('#v-p').onclick=()=>{if(d>0){d--;draw()}};$('#v-n').onclick=()=>{if(d<D.length-1){d++;draw()}};
+dlg.addEventListener('close',()=>stage.replaceChildren());
+dlg.addEventListener('keydown',e=>{const s=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!s||stage.scrollWidth>stage.clientWidth+2)return;const n=v+s;if(n<0||n>7)return;e.preventDefault();v=n;draw()});
+
+const tb=$('#rank tbody'),rows=[...tb.rows],at=new Map(rows.map((x,i)=>[x,i])),ths=[...document.querySelectorAll('#rank th button')],sel=$('#ss');
+function sort(key,dir){const f=dir==='ascending'?1:-1;rows.sort((a,b)=>f*(a.dataset[key]-b.dataset[key])||at.get(a)-at.get(b));tb.append(...rows);
+ ths.forEach(t=>{const h=t.closest('th');t.dataset.k===key?h.setAttribute('aria-sort',dir):h.removeAttribute('aria-sort')});sel.value=key;
+ $('#msg').textContent='Sorted by '+sel.selectedOptions[0].textContent+', '+(key==='model'?(dir==='ascending'?'Opus first':'Sonnet first'):key==='effort'?(dir==='ascending'?'low to max':'max to low'):dir==='ascending'?'lowest first':'highest first')}
+const first=k=>k==='model'||k==='effort'||k==='t'?'ascending':'descending';
+ths.forEach(t=>t.onclick=()=>{const k=t.dataset.k,c=t.closest('th').getAttribute('aria-sort');sort(k,c?(c==='ascending'?'descending':'ascending'):first(k))});
+sel.onchange=()=>sort(sel.value,first(sel.value));
+
+const box=$('.strip div'),links=new Map([...box.children].map(a=>[a.hash.slice(1),a]));
+if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>es.forEach(e=>{const a=links.get(e.target.id);if(!e.isIntersecting){a.removeAttribute('aria-current');return}
+ a.setAttribute('aria-current','true');box.scrollTo({left:a.offsetLeft-box.clientWidth/2+22})}),{rootMargin:'-30% 0px -69% 0px'});document.querySelectorAll('.plate').forEach(p=>io.observe(p))}
+})();
+</script>
+</body>
+</html>

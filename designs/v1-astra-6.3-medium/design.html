@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meridian · Home</title>
+<style>
+:root{
+  --ink:#172139;--sub:#606e85;--line:#e1e6ef;--blue:#315fe8;--soft:#edf2ff;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --ease:cubic-bezier(.2,.75,.25,1);
+  font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  background:#f5f7fb;color:var(--ink)
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,dl,dd{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;padding:0;text-align:left;font-weight:550;transition:transform .18s var(--ease),background .18s,color .18s,box-shadow .18s}
+button:hover{background:#f1f4fb}
+button:active{transform:scale(.975)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #80a4ff;outline-offset:3px}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{width:min(1184px,92%);margin:auto}
+.flex,nav,nav button,.brand,.btn,.label,.panel-head,.event,.person,.service,.toast{display:flex;align-items:center}
+.between,.panel-head{justify-content:space-between}
+header{background:white;border-bottom:1px solid var(--line)}
+header .wrap{height:78px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.brand{gap:12px;font-weight:730;font-size:23px;letter-spacing:-1px}
+.mark{display:flex;gap:3px;align-items:end;transform:skew(-19deg);margin:0 4px}
+.mark i{background:var(--blue);height:27px;width:8px;border-radius:2px}
+.mark i:first-child{height:17px;background:#89a8ff}
+.mark i:last-child{height:22px;background:#224ac7}
+nav{position:relative;gap:10px;height:100%}
+nav button{height:100%;gap:9px;padding:0 16px;color:var(--sub);font-size:14px}
+nav button:hover{background:#f7f9ff}
+nav [aria-current]{color:var(--blue)}
+#indicator{position:absolute;bottom:-1px;left:0;width:100px;height:3px;background:var(--blue);border-radius:4px 4px 0 0;transform-origin:left;transition:transform .35s var(--ease)}
+.badge{font:600 12px/21px var(--mono);min-width:21px;text-align:center;border-radius:7px;background:var(--soft);color:#2a54d8}
+.profile{justify-self:end;gap:11px;font-size:14px;font-weight:620}
+.avatar{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font-size:14px;font-weight:650;flex:none;background:#e1e8ff;color:#354eae}
+small{display:block;font-size:12px;color:var(--sub);font-weight:450;margin-top:2px}
+main{padding:42px 0 60px}
+.intro{display:flex;align-items:center;justify-content:space-between;gap:22px;margin-bottom:29px}
+.date{gap:10px;font-size:14px;font-weight:500;color:var(--sub);margin-bottom:8px}
+.sun{width:12px;height:12px;background:#ffac27;border-radius:50%;position:relative;margin:0 4px}
+.sun:before{content:"";position:absolute;inset:-5px;background:repeating-conic-gradient(from -6deg,#efa223 0deg 12deg,transparent 12deg 45deg);mask:radial-gradient(transparent 50%,black 52%)}
+h1{font-size:clamp(30px,2.8vw,39px);line-height:1.16;letter-spacing:-1.55px;font-weight:660}
+h2{font-size:20px;letter-spacing:-.55px;font-weight:640}
+h3{font-size:16px;letter-spacing:-.25px;font-weight:620}
+.actions{gap:10px;flex-wrap:wrap}
+.intro .actions{align-self:flex-end;margin-bottom:3px}
+.btn{justify-content:center;gap:8px;padding:0 15px;height:43px;border-radius:10px;border:1px solid #d9dfeb;background:white;box-shadow:0 2px 3px #192a5206;font-size:14px}
+.btn:hover,.lift:hover{transform:translateY(-2px);box-shadow:0 5px 14px #26396310}
+.btn:active,.lift:active{transform:scale(.98)}
+.primary{color:white;background:var(--blue);border-color:#2856dd;box-shadow:0 3px 6px #224dcc24}
+.primary:hover{background:#234ed2}
+.metrics,.directory,.services,.columns{display:grid;gap:20px}
+.metrics{grid-template-columns:repeat(4,1fr);margin-bottom:24px}
+.card{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:0 3px 6px #21345804,0 1px 2px #26395d04}
+.metric{padding:21px 22px 23px;position:relative;overflow:hidden}
+.label{gap:9px;font-size:14px;font-weight:550;color:#445169}
+.label svg{color:var(--accent);width:20px;height:20px}
+.value{font:600 38px/1.14 var(--mono);letter-spacing:-2.4px;margin:20px 0 6px}
+.note{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:7px}
+.green{color:#087e60}
+.dot,.status:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+.ring,.bars{position:absolute;right:22px;bottom:24px;width:64px;height:64px}
+.ring{background:conic-gradient(var(--accent) var(--pct),var(--tint) 0);border-radius:50%;mask:radial-gradient(transparent 52%,black 54%)}
+.bars{display:flex;align-items:end;gap:4px;width:78px;height:49px;bottom:26px}
+.bars i{flex:1;background:var(--tint);border-radius:3px;transform-origin:bottom;animation:grow .6s var(--ease) both}
+.bars i:nth-last-child(2){background:var(--accent);opacity:.56}
+.bars i:last-child{background:var(--accent)}
+.columns{grid-template-columns:1.42fr 1fr;gap:24px}
+.panel-head{padding:23px 26px 20px;border-bottom:1px solid #e9edf4}
+.zone{font:12px var(--mono);color:var(--sub)}
+.announcement{display:flex;gap:16px;margin:0 26px;padding:24px 0}
+.announcement+.announcement{border-top:1px solid #e9edf4}
+.tile{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:13px;background:var(--tint);color:var(--accent)}
+.tile svg{width:23px;height:23px}
+.meta{gap:9px;font-size:12px;color:var(--sub);margin-bottom:6px}
+.meta b{color:var(--accent);font-size:12px;font-weight:650}
+.meta i{width:3px;height:3px;border-radius:50%;background:#9ba7ba}
+.announcement p,.event p,.person p,.service p,.subtitle,.summary{font-size:14px;color:var(--sub);margin-top:4px;font-weight:400}
+.agenda{display:grid;grid-template-rows:repeat(4,1fr);padding:12px 26px 16px;flex:1}
+.schedule{display:flex;flex-direction:column}
+.event{gap:21px;min-height:82px}
+time{font:500 15px var(--mono);color:#42506a}
+.track{width:10px;align-self:stretch;position:relative;display:grid;place-items:center}
+.track:before{content:"";position:absolute;top:0;bottom:0;background:#e3e8f2;width:2px}
+.event:first-child .track:before{top:50%}
+.event:last-child .track:before{bottom:50%}
+.track i{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px white;position:relative}
+.event:first-child .track i{box-shadow:0 0 0 5px var(--soft)}
+.subtitle{margin-top:9px}
+.tabs{gap:6px;flex-wrap:wrap}
+.tabs button{display:flex;gap:8px;align-items:center;padding:9px 15px;border-radius:24px;color:var(--sub);font-size:14px}
+.tabs [aria-pressed=true]{background:var(--soft);color:#254fcf}
+.tabs span{font:600 13px var(--mono)}
+.search{position:relative;width:min(340px,100%)}
+.search:before{content:"";position:absolute;top:13px;left:15px;width:11px;height:11px;border:1.7px solid var(--sub);border-radius:50%}
+.search:after{content:"";position:absolute;left:27px;top:26px;background:var(--sub);width:7px;height:2px;transform:rotate(45deg)}
+input{width:100%;padding:12px 14px 12px 42px;border-radius:11px;border:1px solid #d6deea;font-size:14px}
+.queue .tabs{padding:18px}
+.row{display:grid;width:100%;grid-template-columns:1fr 1.6fr 1.1fr 1fr 1.25fr 1.1fr 12px;align-items:center;gap:12px;padding:22px 24px;border-top:1px solid #e8edf4;font-size:14px}
+.head{background:#f8f9fd;font-weight:500;font-size:13px;color:var(--sub);padding-block:13px}
+.row:last-child{border-radius:0 0 17px 17px}
+.id,.amount{font:500 14px var(--mono)}
+.id{color:#4a5c78}
+.status{display:inline-flex;align-items:center;gap:7px;justify-self:start;font-size:12px;padding:5px 10px;border-radius:22px;background:#fff3dc;color:#975600;font-weight:600}
+.Approved,.Available{color:#08765b;background:#e0f7ef}
+.Flagged{color:#b73750;background:#ffebef}
+.OOO{color:#566278;background:#edf0f6}
+.Focus{color:#7050bc;background:#f0ecff}
+.chev{justify-self:end;width:8px;height:8px;border:solid #8995a9;border-width:1.6px 1.6px 0 0;transform:rotate(45deg)}
+.empty{text-align:center;padding:70px 16px;border-top:1px solid var(--line);color:var(--sub)}
+.directory,.services{grid-template-columns:repeat(3,1fr);margin:20px 0 34px;gap:16px}
+.person,.service{padding:22px;gap:15px}
+.person{align-items:start}
+.avatar[style]{background:var(--tint);color:var(--ink)}.person .avatar{width:48px;height:48px}
+.person .status{margin-top:14px}
+.person .chev,.service .chev{margin-left:auto;align-self:center;flex:none}
+.service p{font-size:13px}
+dialog{width:min(440px,100%);max-width:none;height:100%;max-height:none;margin:0 0 0 auto;border:none;padding:0;color:inherit;box-shadow:-12px 0 60px #17233f1a}
+dialog[open]{display:flex;flex-direction:column;animation:slide .32s var(--ease) both}
+dialog::backdrop{background:#101e3c55;animation:fade .28s both}
+dialog.closing,dialog.closing::backdrop{animation-direction:reverse;animation-duration:.2s}
+.close{font-size:24px;font-weight:400;border-radius:8px;width:36px;text-align:center;color:var(--sub)}
+#details{padding:32px 26px}
+#details .avatar{width:58px;height:58px;font-size:20px}
+#details>.flex{gap:16px;margin-bottom:24px}
+.summary{line-height:1.7;font-size:16px;margin:20px 0 30px;color:#38465f}
+dl>div{display:flex;align-items:center;justify-content:space-between;padding:16px 0;gap:8px;border-bottom:1px solid var(--line);font-size:14px}
+dt{color:var(--sub)}
+dd{font-weight:550;overflow-wrap:anywhere}
+footer{display:flex;gap:12px;margin-top:auto;padding:24px;border-top:1px solid var(--line)}
+footer button{flex:1}
+#notifications{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);display:grid;gap:9px;width:max-content;max-width:94%;z-index:2}
+.toast{background:#18243e;color:white;padding:12px 16px;gap:14px;border-radius:12px;box-shadow:0 8px 24px #14234329;font-size:14px;animation:enter .3s var(--ease) both}
+.toast:before{content:"✓";color:#71e3c0;font-weight:bold}
+.toast button{color:#bcd1ff;padding:4px 8px;border-radius:5px;margin-left:auto}
+.toast button:hover{background:#ffffff19}
+.toast.exit{animation:leave .2s both}
+@keyframes enter{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+@keyframes leave{to{opacity:0;transform:translateY(8px)}}
+@keyframes slide{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes grow{from{transform:scaleY(.25)}}
+@keyframes pop{from{opacity:.3;transform:scale(.85)}}
+.pop{animation:pop .32s var(--ease)}
+.intro,.metric,.columns>.card,.queue,.lift{animation:enter .42s var(--ease) backwards;animation-delay:var(--delay,0ms)}
+.columns>.card{--delay:190ms}
+.columns>.schedule{--delay:240ms}
+@media(max-width:1100px){
+ .wrap{width:94%}.metrics,.columns{gap:14px}.metric{padding:18px 15px}
+ .ring,.bars{right:14px;width:48px;height:48px}.bars{gap:3px}
+ .intro{flex-wrap:wrap}.btn{padding:0 12px;font-size:13px}
+ .directory,.services{gap:12px}.person,.service{padding:18px 14px;gap:10px}
+}
+@media(max-width:940px){
+ header .wrap{grid-template-columns:1fr 1fr;height:auto;padding-top:16px;row-gap:8px}
+ nav{grid-row:2;grid-column:1/-1;height:54px;justify-content:center}
+ main{padding-top:28px}.metrics,.directory{grid-template-columns:repeat(2,1fr)}
+ .metric{padding:20px}.ring,.bars{right:20px;width:60px;height:60px}
+ .columns{grid-template-columns:1fr}.row{grid-template-columns:1fr 1.5fr 1fr 1fr 1fr 10px;padding:20px 15px}
+ .submitted{display:none}.services{grid-template-columns:1fr}
+}
+@media(max-width:680px){
+ .wrap{width:92%}.brand{font-size:20px}.profile{font-size:13px;gap:7px}.profile small{font-size:10px}
+ .avatar{width:34px;height:34px;font-size:12px}nav{gap:0;justify-content:space-between}
+ nav button{font-size:13px;padding:0 5px;gap:5px}nav svg{display:none}
+ .intro{margin-bottom:20px;gap:18px}.actions{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}
+ .actions button:first-child{grid-column:span 2}.actions button{padding:0 4px;font-size:12px}
+ .metrics{gap:10px;margin-bottom:16px}.metric{padding:15px 12px}.label{font-size:12px;gap:6px}.label svg{width:16px}
+ .value{font-size:31px;margin:13px 0 7px}.note{font-size:12px}
+ .bars,.ring{width:35px;height:35px;right:12px;bottom:39px}.bars{gap:2px;height:30px}
+ .panel-head{padding:18px}.announcement{margin:0 17px;gap:12px;padding:19px 0}.tile{width:37px;height:37px}
+ .tile svg{width:20px}.agenda{padding:8px 18px}.event{gap:15px}h2{font-size:18px}h3{font-size:15px}
+ .directory{grid-template-columns:1fr}.tabs{gap:2px}.tabs button{font-size:12px;gap:4px;padding:8px}
+ .queue .tabs{padding:10px 4px;justify-content:space-evenly}.tabs span{font-size:11px}
+ .row{grid-template-columns:1fr auto 10px;gap:6px;font-size:14px;padding:17px}
+ .head{display:none}.row strong{grid-row:1;grid-column:1}.row .status{grid-column:2;grid-row:1;justify-self:end}
+ .category{grid-row:2;grid-column:1;color:var(--sub)}.amount{grid-row:2;grid-column:2;text-align:right}
+ .row .chev{grid-column:3;grid-row:1/3}.id{font-size:12px}.submitted{display:block;text-align:right;font-size:12px;color:var(--sub)}
+}
+@media(max-width:390px){.label svg,.actions svg{display:none}.queue .tabs button{padding:7px 4px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after,dialog::backdrop{animation-duration:.01ms!important;animation-delay:0ms!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Meridian</div>
+    <nav aria-label="Primary"><i id="indicator"></i></nav>
+    <div class="profile flex"><span class="avatar">MC</span><div>Maya Chen<small>Operations Lead · Austin</small></div></div>
+  </div>
+</header>
+<main class="wrap"></main>
+<dialog aria-labelledby="drawerTitle">
+  <div class="panel-head"><h2 id="drawerTitle"></h2><button class="close" aria-label="Close" autofocus>×</button></div>
+  <div id="details"></div><footer></footer>
+</dialog>
+<div id="notifications" role="status" aria-live="polite"></div>
+<script>
+const $ = s => document.querySelector(s)
+const main = $('main'), drawer = $('dialog')
+const paths = {
+  home:'M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
+  check:'M9 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8M8 12l4 4 9-12',
+  team:'M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM2 21v-2c0-6 16-6 16 0v2M17 4a4 4 0 0 1 0 8m2 3q4 1 3 6',
+  ticket:'M2 5h20v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6ZM15 6v2m0 3v2m0 3v2',
+  goal:'M21 12a9 9 0 1 1-9-9m5 9a5 5 0 1 1-5-5m0 5 6-6m-1 1V4l3-3v3h3l-3 3Z',
+  calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18m-13 5h3',
+  room:'M3 21h18M6 21V4l10-2v19m0-16h3v16m-7-9v1',
+  heart:'M12 21 3.6 12A5.6 5.6 0 0 1 12 4.7 5.6 5.6 0 0 1 20.4 12Z',
+  wifi:'M2 8q10-9 20 0M5.5 12q6.5-6 13 0M9 16q3-3 6 0m-3 4h.01',
+  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14'
+}
+const icon = key => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[key]}"/></svg>`
+const palette = [['#3969ed','#dbe5ff'],['#14a783','#d7f4ec'],['#8660df','#e6defd'],['#f39a38','#ffecd5'],['#cd5377','#ffebf1']]
+const paint = (i,n=0) => `style="--accent:${palette[i][0]};--tint:${palette[i][1]};--delay:${n*45+45}ms"`
+const tile = (key,i) => `<span class="tile" ${paint(i)}>${icon(key)}</span>`
+const announcements = [
+  ['Q4 Benefits Open Enrollment','HR','2h ago','Review medical and dental selections before Friday, Oct 23.','heart',4],
+  ['Austin Office Wi-Fi Maintenance','IT','Yesterday','Brief 15-minute reset scheduled Saturday at 6:00 AM CT.','wifi',0],
+  ['New Client Onboarding Playbook v2','Ops','Oct 13','Updated checklist and handoff templates now live in Hub.','book',2]
+]
+const events = [
+  ['09:30','Ops Daily Standup','Room B / Zoom'],['11:00','Vendor Budget Review','Finance'],
+  ['14:00','New Hire Orientation','Floor 3'],['16:15','Weekly Systems Check','IT Lead']
+]
+const requests = [
+  ['REQ-204','Devon Brooks','Software','$1,440/yr','Today 09:10','Pending','Annual Figma seats for 3 new product designers.'],
+  ['REQ-203','Priya Nair','Travel','$680','Today 08:25','Pending','Client site visit flight and hotel in Denver (Oct 21–22).'],
+  ['REQ-202','Samir Patel','Equipment','$2,150','Yesterday','Pending','Replacement workstation laptop for field coordinator.'],
+  ['REQ-201','Hannah Ortiz','Time Off','3 days','Oct 13','Approved','PTO request for Nov 4–6; backup coverage confirmed.'],
+  ['REQ-200','Lucas Meyer','Vendor','$4,800','Oct 12','Flagged','Unbudgeted courier surcharge; needs finance code before payout.']
+].map(([id,name,category,amount,date,status,summary],i)=>({id,name,category,amount,date,status,summary,due:i<2}))
+const people = [
+  ['Devon Brooks','Design Lead','Design','CT','Available','devon'],
+  ['Priya Nair','Account Director','Operations','MT','In Focus','priya'],
+  ['Samir Patel','Systems Engineer','Engineering','ET','Available','samir'],
+  ['Hannah Ortiz','People Partner','Operations','CT','OOO','hannah'],
+  ['Lucas Meyer','FP&A Manager','Finance','ET','Available','lucas'],
+  ['Tessa Kim','Frontend Engineer','Engineering','PT','In Focus','tessa']
+].map(([name,role,dept,zone,status,user],i)=>({name,role,dept,zone,status,email:user+'@meridian.internal',i}))
+const services = [
+  ['Submit IT Ticket','Hardware, VPN, or access help','ticket','IT ticket submitted'],
+  ['Expense Reimbursement','Upload receipts for payroll','book','Expense request started'],
+  ['Reserve Desk / Room','Austin & Denver offices','room','Reservation request started']
+]
+const views = ['Home','Approvals','People & Hub']
+const filters = ['All','Pending','Approved','Flagged'], departments = ['All','Operations','Engineering','Design','Finance']
+let view=0, filter='All', dept='All', query=''
+const count = s => requests.filter(r=>s==='All'||r.status===s).length
+const status = s => `<span class="status ${s}">${s}</span>`
+const avatar = p => `<span class="avatar" ${paint(p.i%5)}>${p.name.split(' ').map(w=>w[0]).join('')}</span>`
+$('nav').insertAdjacentHTML('beforeend',views.map((name,i)=>`<button data-view="${i}">${icon(['home','check','team'][i])}${name}${i===1?'<span class="badge"></span>':''}</button>`).join(''))
+function position(){
+  const b = $('nav [aria-current]')
+  $('#indicator').style.transform = `translateX(${b.offsetLeft}px) scaleX(${b.offsetWidth/100})`
+}
+window.addEventListener('resize',position)
+function updateCount(el,n){
+  if(el.textContent===String(n)) return
+  el.textContent=n
+  el.classList.remove('pop')
+  void el.offsetWidth
+  el.classList.add('pop')
+}
+function navigate(i,tab='All'){
+  view=i;filter=tab;dept='All';query=''
+  document.title='Meridian · '+views[i]
+  document.querySelectorAll('nav button').forEach((b,j)=>j===i?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))
+  updateCount($('.badge'),count('Pending'))
+  position()
+  ;[home,queue,hub][i]()
+  window.scrollTo(0,0)
+}
+function chart(i,value){
+  if(i%2) return `<div aria-hidden="true" class="ring" style="--pct:${value}"></div>`
+  const heights=i?[96,78,86,57,66,43,32]:[30,50,38,70,56,83,100]
+  return `<div aria-hidden="true" class="bars">${heights.map(h=>`<i style="height:${h}%"></i>`).join('')}</div>`
+}
+function home(){
+  const due=requests.filter(r=>r.status==='Pending'&&r.due).length
+  const metrics=[
+    ['Pending Approvals',count('Pending'),due+' due today','check'],
+    ['Team Availability','84%','151 of 180 active','team'],
+    ['Open IT Tickets',7,'-3 vs. last week','ticket'],
+    ['Q4 Goal Progress','68%','<i class="dot"></i>On track','goal']
+  ]
+  main.innerHTML=`
+    <section class="intro">
+      <div><div class="date flex"><i class="sun"></i>Thursday, Oct 15</div><h1>Good morning, Maya</h1></div>
+      <div class="actions flex">
+        <button class="btn primary" id="review">${icon('check')}Review Pending</button>
+        <button class="btn" data-message="Time off request started">${icon('calendar')}Request Time Off</button>
+        <button class="btn" data-message="Meeting room booking started">${icon('room')}Book Meeting Room</button>
+      </div>
+    </section>
+    <section class="metrics" aria-label="Daily Pulse">
+      ${metrics.map(([label,value,note,key],i)=>`<article class="card metric" ${paint(i,i)}>
+        <div class="label">${icon(key)}${label}</div><div class="value">${value}</div>
+        <div class="note ${i>1?'green':''}">${note}</div>${chart(i,value)}</article>`).join('')}
+    </section>
+    <div class="columns">
+      <section class="card"><div class="panel-head"><h2>Company Announcements</h2></div>
+        ${announcements.map(([title,team,date,body,key,i])=>`<article class="announcement" ${paint(i)}>
+          ${tile(key,i)}<div><div class="meta flex"><b>${team}</b><i></i>${date}</div>
+          <h3>${title}</h3><p>${body}</p></div></article>`).join('')}
+      </section>
+      <section class="card schedule"><div class="panel-head"><h2>Today’s Schedule</h2><span class="zone">Austin · CT</span></div>
+        <div class="agenda">${events.map(([time,title,place],i)=>`<article class="event" ${paint([0,2,1,3][i])}>
+          <time>${time}</time><span class="track"><i></i></span><div><h3>${title}</h3><p>${place}</p></div></article>`).join('')}</div>
+      </section>
+    </div>`
+}
+function tabs(list){
+  return `<div class="tabs flex">${list.map(t=>`<button data-tab="${t}">${t}${view===1?'<span></span>':''}</button>`).join('')}</div>`
+}
+function refresh(changed){
+  document.querySelectorAll('[data-tab]').forEach(b=>{
+    b.setAttribute('aria-pressed',b.dataset.tab===(view===1?filter:dept))
+    if(view===1) updateCount(b.querySelector('span'),count(b.dataset.tab))
+  })
+  if(view===1) rows(changed)
+  else directory()
+}
+function queue(){
+  main.innerHTML=`<section class="intro"><div><h1>Approvals</h1><p class="subtitle">Requests Queue</p></div>
+    <label class="search"><input type="search" placeholder="Search requests" aria-label="Search requests"></label></section>
+    <section class="card queue">${tabs(filters)}
+      <div class="row head"><span>Request ID</span><span>Requester</span><span>Category</span><span>Amount</span><span class="submitted">Submitted</span><span>Status</span></div>
+      <div id="rows"></div></section>`
+  $('input').oninput=e=>{query=e.target.value.trim().toLowerCase();rows()}
+  refresh()
+}
+function rows(changed){
+  const matches=requests.filter(r=>(filter==='All'||filter===r.status)&&
+    [r.id,r.name,r.category,r.summary].some(v=>v.toLowerCase().includes(query)))
+  $('#rows').innerHTML=matches.map(r=>`<button class="row ${r.id===changed?'pop':''}" data-request="${r.id}">
+    <span class="id">${r.id}</span><strong>${r.name}</strong><span class="category">${r.category}</span>
+    <span class="amount">${r.amount}</span><span class="submitted">${r.date}</span>${status(r.status)}<i class="chev"></i></button>`).join('')||
+    '<p class="empty">No requests match this view.</p>'
+}
+function hub(){
+  main.innerHTML=`<section class="intro"><div><h1>People &amp; Hub</h1><p class="subtitle">Team Directory</p></div></section>
+    ${tabs(departments)}<section class="directory"></section><h2>Self-Service Requests</h2>
+    <section class="services">${services.map(([title,body,key,msg],i)=>`<button class="card service lift" data-message="${msg}">
+      ${tile(key,i)}<div><h3>${title}</h3><p>${body}</p></div><i class="chev"></i></button>`).join('')}</section>`
+  refresh()
+}
+function directory(){
+  $('.directory').innerHTML=people.filter(p=>dept==='All'||p.dept===dept).map(p=>`
+    <button class="card person lift" data-person="${p.i}" ${paint(p.i%5,p.i)}>
+      ${avatar(p)}<div><h3>${p.name}</h3><p>${p.role} · ${p.zone}</p>${status(p.status)}</div><i class="chev"></i></button>`).join('')
+}
+function show(item){
+  const req=!!item.id, p=req?people.find(p=>p.name===item.name):item
+  const fields=req?[['Request ID',item.id],['Category',item.category],['Amount',item.amount],['Submitted',item.date]]:
+    [['Department',p.dept],['Time zone',p.zone],['Email',p.email]]
+  $('#drawerTitle').textContent=req?'Request details':'Team member'
+  $('#details').innerHTML=`<div class="flex">${avatar(p)}<div><h2>${p.name}</h2><p class="subtitle">${p.role}</p></div></div>
+    ${status(item.status)}${req?`<p class="summary">${item.summary}</p>`:''}
+    <dl>${fields.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`
+  $('footer').innerHTML=req?['Flagged','Approved'].map((s,i)=>`<button class="btn ${i?'primary':''}" data-set="${s}" ${item.status===s?'disabled':''}>${i?'Approve':'Flag'}</button>`).join(''):
+    '<button class="btn primary">Send Quick Ping</button>'
+  $('footer').onclick=e=>{
+    const b=e.target.closest('button')
+    if(!b||drawer.classList.contains('closing'))return
+    closeDrawer()
+    if(!req)return toast('Ping sent to '+p.name)
+    const previous=item.status
+    change(item,b.dataset.set)
+    toast(item.id+' '+item.status.toLowerCase(),()=>change(item,previous),item.id)
+  }
+  drawer.showModal()
+}
+function closeDrawer(){
+  if(drawer.classList.contains('closing'))return
+  drawer.classList.add('closing')
+  drawer.getAnimations().forEach(a=>{a.currentTime=0})
+  Promise.allSettled(drawer.getAnimations().map(a=>a.finished)).then(()=>{
+    drawer.close();drawer.classList.remove('closing')
+    if(document.activeElement===document.body) $('.tabs [aria-pressed=true]')?.focus({preventScroll:true})
+  })
+}
+drawer.oncancel=e=>{e.preventDefault();closeDrawer()}
+drawer.onclick=e=>{if(e.clientX<drawer.getBoundingClientRect().left&&e.target===drawer)closeDrawer()}
+$('.close').onclick=closeDrawer
+function change(r,s){
+  r.status=s
+  updateCount($('.badge'),count('Pending'))
+  if(view===1)refresh(r.id)
+  if(view===0){
+    updateCount($('.value'),count('Pending'))
+    $('.metric .note').textContent=requests.filter(r=>r.due&&r.status==='Pending').length+' due today'
+  }
+}
+function toast(message,undo,id){
+  if(id) document.getElementById(id)?.remove()
+  const el=document.createElement('div')
+  el.className='toast';el.textContent=message
+  if(id)el.id=id
+  function dismiss(){
+    el.classList.add('exit')
+    el.onanimationend=()=>el.remove()
+  }
+  if(undo){
+    const b=document.createElement('button')
+    b.textContent='Undo'
+    b.onclick=()=>{b.disabled=true;undo();dismiss()}
+    el.append(b)
+  }
+  $('#notifications').append(el)
+  let timer=setTimeout(dismiss,undo?8500:3000)
+  el.onmouseenter=el.onfocusin=()=>clearTimeout(timer)
+  el.onmouseleave=el.onfocusout=()=>{clearTimeout(timer);timer=setTimeout(dismiss,3500)}
+}
+$('nav').onclick=e=>{
+  const b=e.target.closest('button')
+  if(b&&+b.dataset.view!==view)navigate(+b.dataset.view)
+}
+main.onclick=e=>{
+  const b=e.target.closest('button')
+  if(!b)return
+  const d=b.dataset
+  if(b.id==='review')navigate(1,'Pending')
+  else if(d.message)toast(d.message)
+  else if(d.tab){if(view===1)filter=d.tab;else dept=d.tab;refresh()}
+  else if(d.request)show(requests.find(r=>r.id===d.request))
+  else if(d.person)show(people[+d.person])
+}
+navigate(0)
+</script>
+</body>
+</html>

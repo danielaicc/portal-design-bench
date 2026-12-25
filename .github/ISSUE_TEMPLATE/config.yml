@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Vote blind
+    url: https://danielaicc.github.io/portal-design-bench/vote.html
+    about: Compare designs without seeing who made them. The page fills in the review form for you.
+  - name: Add a design
+    url: https://danielaicc.github.io/portal-design-bench/add.html
+    about: Check your HTML first, then send it in with the details filled in.

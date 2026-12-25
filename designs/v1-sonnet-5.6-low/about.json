@@ -1,0 +1,12 @@
+{
+  "id": "v1-sonnet-5.6-low",
+  "prompt": "v1",
+  "model": "Sonnet 5.6",
+  "effort": "low",
+  "madeWith": "Claude Code",
+  "outputTokens": 13401,
+  "made": "2026-12-24",
+  "addedBy": "danielaicc",
+  "caseStudy": "2026-12-claude",
+  "caseStudyLetter": "A"
+}

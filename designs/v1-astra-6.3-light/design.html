@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian · Home</title>
+<style>
+:root{
+  --ink:#192f32;--muted:#627577;--edge:#dce5e2;--paper:#f5f7f5;
+  --sea:#006b61;--mint:#caf7df;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace;
+  --ease:cubic-bezier(.2,.75,.23,1)
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;font-weight:600;transition:transform .18s,background .18s,box-shadow .18s,color .18s}
+button:active:not(:disabled){transform:scale(.975)}
+button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid #459ade;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,3.3vw,44px);font-weight:600;letter-spacing:-.048em;line-height:1.15}
+h2{font-size:19px;letter-spacing:-.035em;font-weight:650}
+h3{font-size:15px;letter-spacing:-.015em;font-weight:620}
+small,.sub{color:var(--muted);font-size:13px;font-weight:400}
+svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(1160px,91%);margin:auto}
+.flex,header .wrap,nav,.brand,.user,.btn,.head,.person,.row,.actions,.filters,.toast{display:flex;align-items:center}
+header{background:#fff;border-bottom:1px solid var(--edge)}
+header .wrap{height:78px;justify-content:space-between;gap:24px}
+.brand{font-size:24px;font-weight:700;letter-spacing:-1.1px;gap:10px}
+.mark{display:flex;gap:3px;align-items:center;transform:skew(-18deg);margin:0 4px}
+.mark i{width:7px;height:26px;background:var(--sea);border-radius:2px}
+.mark i:nth-child(2){height:33px;background:#139882}
+.mark i:last-child{background:#68c9a4}
+nav{height:100%;position:relative;gap:12px}
+nav button{padding:0 17px;height:100%;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+nav button:hover,nav [aria-current]{color:var(--sea)}
+#line{position:absolute;bottom:0;height:3px;background:var(--sea);border-radius:3px;left:0;width:1px;transform-origin:left;transition:transform .35s var(--ease)}
+#badge{font:600 12px var(--mono);background:#d9f4e9;color:#076657;padding:4px 7px;border-radius:8px}
+.user,.person{gap:12px}
+.user small,.person small{display:block;margin-top:2px}
+.avatar{display:grid;place-items:center;width:42px;aspect-ratio:1;border-radius:50%;color:#285c52;background:#d7eee4;font-size:14px;font-weight:650;flex:none}
+.user .avatar{background:#203f40;color:#effff6}
+main{padding:40px 0 64px}
+.intro{margin-bottom:26px}
+.intro .sub{margin-top:8px;font-size:15px}
+.date{display:flex;align-items:center;gap:9px;color:var(--sea);font-weight:550;margin-bottom:10px}
+.sun{width:22px;height:22px;background:repeating-conic-gradient(#db862b 0 9deg,transparent 9deg 30deg);border-radius:50%;position:relative}
+.sun:after{content:"";position:absolute;inset:3px;background:#ffb448;border:2px solid var(--paper);border-radius:50%}
+.grid{display:grid;gap:18px}
+.metrics{grid-template-columns:repeat(4,1fr)}
+.card{background:white;border:1px solid var(--edge);border-radius:17px;box-shadow:0 2px 3px #182e2a04}
+.metric{padding:21px 22px;position:relative;overflow:hidden;isolation:isolate}
+.metric h3{font-size:14px;font-weight:550;color:#496063}
+.value{font:550 38px/1.2 var(--mono);letter-spacing:-2px;margin:13px 0 5px}
+.metric:first-child{background:#104942;color:white;border-color:#104942}
+.metric:first-child h3,.metric:first-child small{color:#d2f3e6}
+.metric:first-child:before{content:"";position:absolute;z-index:-1;width:250px;height:250px;right:-138px;bottom:-124px;border-radius:50%;background:repeating-radial-gradient(circle,#70dabe50 0 1px,transparent 1.6px 9px)}
+.metric:first-child small:before,.dot:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffbe69;margin-right:7px}
+.chart{position:absolute;right:21px;bottom:25px;display:flex;align-items:end;gap:4px;height:39px}
+.chart i{width:6px;border-radius:3px;background:#a7dccc}
+.chart i:last-child{background:#168c75}
+.ring{width:51px;height:51px;border-radius:50%;background:conic-gradient(var(--color) var(--pct),#edf1ef 0);mask:radial-gradient(circle,transparent 51%,black 54%)}
+.positive{color:var(--sea)}
+.actions{gap:12px;margin:21px 0 32px;flex-wrap:wrap}
+.btn{border:1px solid #d3dfda;background:white;padding:11px 17px;border-radius:10px;gap:9px;justify-content:center;font-size:14px}
+.btn:hover:not(:disabled),.filters button:hover{background:#eaf2ee}
+.primary{background:var(--sea);color:white;border-color:var(--sea)}
+.primary:hover:not(:disabled){background:#00564d}
+.daily{grid-template-columns:1.46fr 1fr;gap:22px}
+.panel{padding:0 24px}
+.head{gap:11px;padding:22px 0 18px;border-bottom:1px solid var(--edge)}
+.head svg,.btn:not(.primary) svg{color:var(--sea)}
+.head small{margin-left:auto;font:12px var(--mono)}
+.news{display:flex;align-items:flex-start;gap:16px;padding:22px 0}
+.news+.news,.row+.row{border-top:1px solid #e7edeb}
+.tile{background:var(--bg,#def4ec);color:var(--fg,#126d5e);border-radius:12px;display:grid;place-items:center;width:42px;height:42px;font-weight:650;flex:none}
+.news p{color:var(--muted);margin-top:5px;line-height:1.55}
+.news .flex{gap:6px 14px;flex-wrap:wrap;justify-content:space-between}
+.news>div{flex:1}
+.agenda{display:grid;grid-template-columns:52px 12px 1fr;gap:15px;position:relative;padding:15px 0}
+.agenda:first-of-type{margin-top:5px}
+.agenda time{font:550 15px/22px var(--mono)}
+.agenda i{width:10px;height:10px;border-radius:50%;background:var(--color);margin-top:6px;box-shadow:0 0 0 4px white;z-index:1}
+.agenda:not(:last-child):before{content:"";position:absolute;top:26px;bottom:-26px;left:71px;width:2px;background:#e3ebe7}
+.agenda small{display:block;margin-top:3px}
+.schedule{padding-bottom:10px}
+.tools{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px;flex-wrap:wrap}
+.filters{gap:6px;flex-wrap:wrap}
+.filters button{padding:9px 15px;color:#536768;border-radius:24px;font-size:13px}
+.filters [aria-pressed=true],.filters [aria-pressed=true]:hover{background:#174943;color:white}
+.filters span{font:12px var(--mono);display:inline-block;margin-left:7px}
+.search{display:flex;align-items:center;gap:9px;background:white;border-radius:11px;border:1px solid var(--edge);padding:11px 14px;color:var(--muted);width:min(330px,100%)}
+.search:focus-within{outline:2px solid var(--sea)}
+input{border:0;background:none;outline:0!important;width:100%;min-width:0;color:var(--ink)}
+.queue{overflow:hidden}
+.row,.labels{display:grid;grid-template-columns:100px 1.45fr 1fr .9fr 1fr 105px 14px;gap:14px;padding:21px 24px;width:100%;text-align:left;align-items:center;font-weight:500}
+.labels{background:#edf2ef;color:#516866;font-size:12px;padding-block:14px}
+.row:hover{background:#f5fbf8}
+.row .avatar{width:34px;font-size:12px}
+.id,.amount{font:13px var(--mono)}
+.id{color:var(--muted)}
+.status{font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-self:start;color:#166a51;background:#e2f6ec;padding:5px 10px;border-radius:20px;white-space:nowrap}
+.status:before{background:currentColor}
+.Pending{color:#925914;background:#fff1d7}
+.Flagged{color:#ab4640;background:#fce8e5}
+.Focus{color:#64519a;background:#efeafb}
+.OOO{color:#596a70;background:#eaf0f2}
+.arrow{font-size:20px;font-weight:400;color:#68837f}
+.empty{padding:56px 18px;text-align:center;color:var(--muted)}
+.people,.services{grid-template-columns:repeat(3,1fr)}
+.people button,.services button{text-align:left;padding:22px}
+.people button:hover,.services button:hover{transform:translateY(-3px);box-shadow:0 7px 18px #14382d0c}
+.people .avatar{width:49px;font-size:16px}
+.person strong{font-size:16px}
+.meta{justify-content:space-between;margin-top:20px;gap:8px}
+.serviceTitle{margin:34px 0 16px}
+.services button{display:flex;align-items:center;gap:12px}
+.services small{display:block;margin-top:4px}
+.services .arrow{margin-left:auto}
+dialog{position:fixed;inset:0 0 0 auto;margin:0;border:0;width:min(460px,100%);max-width:100%;height:100%;max-height:none;padding:0;color:var(--ink);transform:translateX(100%);transition:transform .32s var(--ease)}
+dialog::backdrop{background:#0e252874;opacity:0;transition:opacity .28s}
+dialog.open{transform:none}
+dialog.open::backdrop{opacity:1}
+.inside{padding:0 30px 30px;min-height:100%;display:flex;flex-direction:column}
+.inside .head{justify-content:space-between;margin-bottom:30px}
+.close{font-size:24px;background:var(--paper);width:36px;height:36px;border-radius:50%}
+.inside .person{margin-bottom:26px}
+.inside .avatar{width:56px}
+.inside p{font-size:16px;line-height:1.65;margin:20px 0}
+dl{margin:0 0 30px}
+dl div{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--edge)}
+dt{color:var(--muted)}
+dd{margin:0;overflow-wrap:anywhere}
+.inside .actions{margin:auto 0 0;padding-top:20px}
+.inside .btn{flex:1}
+#notices{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:grid;gap:8px;width:max-content;max-width:93%;z-index:5}
+.toast{background:#143d38;color:white;border-radius:13px;box-shadow:0 8px 32px #19393324;padding:15px 19px;gap:20px;animation:rise .28s var(--ease)}
+.toast button{color:#9bf0cc;padding:4px}
+.toast.out{opacity:0;transform:translateY(12px);transition:.22s}
+.enter>*{animation:rise .42s var(--ease) backwards}
+.enter>:nth-child(2){animation-delay:55ms}
+.enter>:nth-child(3){animation-delay:110ms}
+.enter>:nth-child(4){animation-delay:165ms}
+.pop,.row.changed .status{animation:pop .38s var(--ease)}
+.changed{animation:rise .32s var(--ease)}
+.leaving{opacity:0;transform:translateX(10px);transition:opacity .16s,transform .16s}
+@keyframes rise{from{opacity:0;transform:translateY(11px)}}
+@keyframes pop{from{opacity:.35;transform:scale(.86)}}
+@media(max-width:980px){
+  .wrap{width:94%}.chart{right:12px}.metric{padding:17px}.ring{width:36px;height:36px;bottom:48px}
+  .row,.labels{grid-template-columns:85px 1.4fr 1fr .85fr 1fr 94px 10px;gap:8px;padding-inline:14px}
+  .row .avatar,.user small{display:none}.panel{padding-inline:18px}
+  .people,.services{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:800px){
+  .wrap{width:91%}header .wrap{height:auto;flex-wrap:wrap;padding-top:16px;gap:8px}
+  nav{order:3;width:100%;height:54px;justify-content:space-around;gap:0}nav button{padding:0 6px}
+  main{padding-top:26px}.metrics{grid-template-columns:1fr 1fr}.daily{grid-template-columns:1fr}
+  .grid{gap:12px}.actions{gap:8px}.btn{font-size:13px;padding:11px 12px}
+  .row{grid-template-columns:1fr auto auto;gap:8px 16px;padding:18px}
+  .row .person{grid-area:1/1}.row .status{grid-area:1/2}.row .arrow{grid-area:1/3}
+  .row .id{grid-area:3/1}.row .sub{grid-area:3/2}.labels{display:none}
+  .filters button{padding:8px 10px}.search{width:100%}
+}
+@media(max-width:590px){
+  .people,.services{grid-template-columns:1fr}.brand{font-size:21px}.user{gap:7px;font-size:13px}
+  .user .avatar{width:34px}.metric{padding:15px 13px}.metric h3{font-size:13px}
+  .chart{display:none}.value{font-size:32px;margin:9px 0 3px}
+  .actions .primary{width:100%}.actions .btn{flex:auto;padding-inline:7px;gap:6px}
+  .actions .btn svg{width:16px}.news{gap:11px}.news .tile{width:34px;height:34px;font-size:12px}
+  .filters{gap:3px}.filters button{font-size:12px;padding:8px}.filters span{margin-left:4px}
+  .inside{padding-inline:20px}.row{gap:7px}.head h2{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::backdrop{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Meridian</div>
+    <nav aria-label="Primary">
+      <button data-view="0">Home</button>
+      <button data-view="1">Approvals <span id="badge" aria-live="polite"></span></button>
+      <button data-view="2">People &amp; Hub</button>
+      <i id="line"></i>
+    </nav>
+    <div class="user"><span class="avatar">MC</span><div><strong>Maya Chen</strong><small>Operations Lead · Austin</small></div></div>
+  </div>
+</header>
+<main class="wrap"></main>
+<dialog aria-labelledby="drawerTitle"><div class="inside"></div></dialog>
+<div id="notices" role="status"></div>
+<script>
+const $ = s => document.querySelector(s)
+const main = $('main'), drawer = $('dialog')
+const nav = [...document.querySelectorAll('nav button')]
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const requests = [
+  ['REQ-204','Devon Brooks','Software','$1,440/yr','Today 09:10','Pending','Annual Figma seats for 3 new product designers.'],
+  ['REQ-203','Priya Nair','Travel','$680','Today 08:25','Pending','Client site visit flight and hotel in Denver (Oct 21–22).'],
+  ['REQ-202','Samir Patel','Equipment','$2,150','Yesterday','Pending','Replacement workstation laptop for field coordinator.'],
+  ['REQ-201','Hannah Ortiz','Time Off','3 days','Oct 13','Approved','PTO request for Nov 4–6; backup coverage confirmed.'],
+  ['REQ-200','Lucas Meyer','Vendor','$4,800','Oct 12','Flagged','Unbudgeted courier surcharge; needs finance code before payout.']
+].map(([id,name,category,amount,date,status,summary])=>({id,name,category,amount,date,status,summary,revision:0}))
+const people = [
+  ['Devon Brooks','Design Lead','Design','CT','Available','devon'],
+  ['Priya Nair','Account Director','Operations','MT','In Focus','priya'],
+  ['Samir Patel','Systems Engineer','Engineering','ET','Available','samir'],
+  ['Hannah Ortiz','People Partner','Operations','CT','OOO','hannah'],
+  ['Lucas Meyer','FP&A Manager','Finance','ET','Available','lucas'],
+  ['Tessa Kim','Frontend Engineer','Engineering','PT','In Focus','tessa']
+]
+const news = [
+  ['Q4 Benefits Open Enrollment','HR','2h ago','Review medical and dental selections before Friday, Oct 23.'],
+  ['Austin Office Wi-Fi Maintenance','IT','Yesterday','Brief 15-minute reset scheduled Saturday at 6:00 AM CT.'],
+  ['New Client Onboarding Playbook v2','Ops','Oct 13','Updated checklist and handoff templates now live in Hub.']
+]
+const schedule = [
+  ['09:30','Ops Daily Standup','Room B / Zoom','#15957c'],
+  ['11:00','Vendor Budget Review','Finance','#8b79c9'],
+  ['14:00','New Hire Orientation','Floor 3','#e7a343'],
+  ['16:15','Weekly Systems Check','IT Lead','#5498bf']
+]
+const services = [
+  ['Submit IT Ticket','Hardware, VPN, or access help','IT ticket submitted'],
+  ['Expense Reimbursement','Upload receipts for payroll','Expense request submitted'],
+  ['Reserve Desk / Room','Austin & Denver offices','Reservation confirmed']
+]
+const paths = {
+  check:'M4 12l5 5L20 6', calendar:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h3',
+  room:'M3 21h18M6 21V3h12v18M14 12h1',
+  news:'M3 10v5h5l12 5V4L8 10H3M8 10v5l2 6H6l-2-6',
+  clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l4 2',
+  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
+  screen:'M3 4h18v13H3zM12 17v4m-4 0h8', receipt:'M5 3h14v18l-4-2-3 2-3-2-4 2zM9 8h6m-6 5h4'
+}
+const icon = k => `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[k]}"/></svg>`
+const colors = [['#e8e4fa','#665399'],['#deecfc','#35638e'],['#def3e9','#1c705d'],['#ffe9d6','#955429']]
+const tile = (i,label,cls='tile') => {
+  const [bg,fg]=colors[i%4]
+  return `<span class="${cls}" style="background:${bg};color:${fg}">${label}</span>`
+}
+const avatar = i => tile(i,people[i][0].split(' ').map(s=>s[0]).join(''),'avatar')
+const status = s => `<span class="status dot ${s}">${s}</span>`
+const count = s => requests.filter(r=>s==='All'||r.status===s).length
+let view=0, filter='All', dept='All', query='', closing=false
+function indicator(){
+  const b=nav[view]
+  $('#line').style.transform=`translateX(${b.offsetLeft}px) scaleX(${b.offsetWidth})`
+}
+function badge(){
+  $('#badge').textContent=count('Pending')
+  $('#badge').classList.remove('pop')
+  requestAnimationFrame(()=>$('#badge').classList.add('pop'))
+  indicator()
+}
+function go(n,pending=false){
+  view=n; filter=pending?'Pending':'All'; query=''; dept='All'
+  nav.forEach((b,i)=>i===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))
+  document.title='Meridian · '+nav[n].firstChild.textContent.trim()
+  main.classList.remove('enter')
+  main.innerHTML=[home,approvals,hub][n]()
+  if(n===1) queue()
+  if(n===2) directory()
+  indicator()
+  window.scrollTo(0,0)
+  void main.offsetWidth
+  main.classList.add('enter')
+}
+function home(){
+  const due=requests.filter(r=>r.status==='Pending'&&r.date.startsWith('Today')).length
+  const metrics=[
+    ['Pending Approvals',count('Pending'),due+' due today'],
+    ['Team Availability','84%','151 of 180 active','#299c85'],
+    ['Open IT Tickets','7','-3 vs. last week'],
+    ['Q4 Goal Progress','68%','On track','#9181ca']
+  ]
+  const actions=['Review Pending','Request Time Off','Book Meeting Room']
+  return `<div class="intro"><div class="date"><i class="sun"></i>Thursday, Oct 15</div><h1>Good morning, Maya</h1></div>
+  <div class="grid metrics">${metrics.map(([label,v,note,color],i)=>`
+    <div class="card metric"><h3>${label}</h3><div class="value">${v}</div>
+    <small class="${i>1?'positive':''}">${note}</small>
+    ${color?`<div class="chart ring" style="--pct:${v};--color:${color}"></div>`:i===2?
+    `<div class="chart">${[92,72,100,65,48,62,36].map(h=>`<i style="height:${h}%"></i>`).join('')}</div>`:''}</div>`).join('')}</div>
+  <div class="actions">${actions.map((a,i)=>`<button class="btn ${i?'':'primary'}" data-action="${i}">${icon(['check','calendar','room'][i])}${a}</button>`).join('')}</div>
+  <div class="grid daily">
+    <section class="card panel"><div class="head">${icon('news')}<h2>Company Announcements</h2></div>
+    ${news.map(([title,team,time,text],i)=>`<article class="news">${tile(i,team)}
+      <div><div class="flex"><h3>${title}</h3><small>${time}</small></div><p>${text}</p></div></article>`).join('')}</section>
+    <section class="card panel schedule"><div class="head">${icon('clock')}<h2>Today's Schedule</h2><small>CT</small></div>
+    ${schedule.map(([time,title,location,c])=>`<article class="agenda"><time>${time}</time><i style="--color:${c}"></i>
+      <div><h3>${title}</h3><small>${location}</small></div></article>`).join('')}</section>
+  </div>`
+}
+const intro=(title,sub)=>`<div class="intro"><h1>${title}</h1><p class="sub">${sub}</p></div>`
+function approvals(){
+  return intro('Approvals','Requests Queue')+`<div class="tools"><div class="filters"></div>
+    <label class="search">${icon('search')}<input type="search" aria-label="Search requests" placeholder="Search requests…"></label></div>
+    <div class="card queue"><div class="labels">${['ID','Requester','Category','Amount','Submitted','Status'].map(s=>`<span>${s}</span>`).join('')}</div><div id="rows"></div></div>`
+}
+function pills(items,active,counts=false){
+  $('.filters').innerHTML=items.map(s=>`<button data-filter="${s}" aria-pressed="${s===active}">${s}${counts?`<span class="pop">${count(s)}</span>`:''}</button>`).join('')
+}
+function queue(changed){
+  pills(['All','Pending','Approved','Flagged'],filter,true)
+  $('#rows').innerHTML=requests.map((r,i)=>{
+    if(filter!=='All'&&filter!==r.status)return ''
+    if(![r.id,r.name,r.category,r.summary].some(s=>s.toLowerCase().includes(query)))return ''
+    return `<button class="row ${changed===i?'changed':''}" data-request="${i}">
+      <span class="id">${r.id}</span><span class="person">${avatar(i)}<strong>${r.name}</strong></span>
+      <span>${r.category}</span><span class="amount">${r.amount}</span><span class="sub">${r.date}</span>
+      ${status(r.status)}<span class="arrow">›</span></button>`
+  }).join('')||'<p class="empty">No matching requests</p>'
+}
+function hub(){
+  return intro('People & Hub','Team Directory')+`<div class="tools"><div class="filters"></div></div>
+    <div class="grid people"></div><h2 class="serviceTitle">Self-Service Requests</h2>
+    <div class="grid services">${services.map(([title,desc],i)=>`<button class="card" data-service="${i}">
+      ${tile(i,icon(['screen','receipt','room'][i]))}<span>${title}<small>${desc}</small></span><span class="arrow">↗</span></button>`).join('')}</div>`
+}
+function directory(){
+  pills(['All','Operations','Engineering','Design','Finance'],dept)
+  $('.people').innerHTML=people.map(([name,role,team,zone,state],i)=>dept==='All'||dept===team?
+    `<button class="card changed" data-person="${i}"><span class="person">${avatar(i)}<span><strong>${name}</strong><small>${role}</small></span></span>
+    <span class="flex meta"><small>${team} · ${zone}</small>${status(state)}</span></button>`:'').join('')
+}
+function openDetail(i,person){
+  const [name,role,team,zone,state,email]=people[i], r=requests[i]
+  const fields=person?[['Department',team],['Time zone',zone],['Status',status(state)],['Email',email+'@meridian.internal']]:
+    [['Request ID',r.id],['Category',r.category],['Amount',r.amount],['Submitted',r.date],['Status',status(r.status)]]
+  drawer.querySelector('.inside').innerHTML=`
+    <div class="head"><h2 id="drawerTitle">${person?'Team member':'Request details'}</h2><button class="close" aria-label="Close">×</button></div>
+    <div class="person">${avatar(i)}<div><strong>${name}</strong><small>${role}</small></div></div>
+    ${person?'':`<p>${r.summary}</p>`}<dl>${fields.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    <div class="actions">${person?'<button class="btn primary" id="ping">Send Quick Ping</button>':
+    ['Flagged','Approved'].map((s,j)=>`<button data-state="${s}" class="btn ${j?'primary':''}" ${r.status===s?'disabled':''}>${j?'Approve':'Flag'}</button>`).join('')}</div>`
+  $('.close').onclick=closeDetail
+  if(person)$('#ping').onclick=()=>{closeDetail();toast('Quick ping sent to '+name)}
+  else drawer.querySelectorAll('[data-state]').forEach(b=>b.onclick=()=>{
+    if(closing)return
+    const before=r.status, after=b.dataset.state
+    closeDetail()
+    update(i,after)
+    const version=r.revision
+    toast(r.id+' '+after.toLowerCase(),()=>r.revision===version?update(i,before):toast('This request has since changed'))
+  })
+  drawer.showModal()
+  void drawer.offsetWidth
+  drawer.classList.add('open')
+}
+function closeDetail(){
+  if(closing)return
+  closing=true
+  drawer.classList.remove('open')
+  setTimeout(()=>{drawer.close();closing=false},reduced.matches?0:320)
+}
+function update(i,next){
+  const r=requests[i]
+  r.status=next;r.revision++
+  badge()
+  if(view===1){
+    const row=$(`[data-request="${i}"]`)
+    if(row&&filter!=='All'&&filter!==next){
+      row.classList.add('leaving')
+      pills(['All','Pending','Approved','Flagged'],filter,true)
+      setTimeout(()=>{if(view===1)queue(i)},reduced.matches?0:165)
+    }else queue(i)
+  }else if(view===0){main.innerHTML=home();$('.value').classList.add('pop')}
+}
+function toast(message,undo){
+  const el=document.createElement('div')
+  el.className='toast';el.textContent=message
+  function hide(){el.classList.add('out');setTimeout(()=>el.remove(),230)}
+  if(undo){
+    const b=document.createElement('button')
+    b.textContent='Undo';b.onclick=()=>{b.disabled=true;undo();hide()}
+    el.append(b)
+  }
+  $('#notices').append(el)
+  setTimeout(hide,undo?8500:3200)
+}
+drawer.oncancel=e=>{e.preventDefault();closeDetail()}
+drawer.onclick=e=>{if(e.target===drawer)closeDetail()}
+nav.forEach((b,i)=>b.onclick=()=>go(i))
+main.oninput=e=>{query=e.target.value.trim().toLowerCase();queue()}
+main.onclick=e=>{
+  const b=e.target.closest('button')
+  if(!b)return
+  const d=b.dataset
+  if(d.action==='0')go(1,true)
+  else if(d.action)toast(d.action==='1'?'Time off request submitted':'Meeting room booked')
+  else if(d.filter){
+    if(view===1){filter=d.filter;queue()}else{dept=d.filter;directory()}
+    $('.filters [aria-pressed=true]').focus({preventScroll:true})
+  }else if(d.request)openDetail(+d.request,false)
+  else if(d.person)openDetail(+d.person,true)
+  else if(d.service)toast(services[+d.service][2])
+}
+window.addEventListener('resize',indicator)
+badge()
+go(0)
+</script>
+</body>
+</html>

@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian · Company Portal</title>
+<style>
+:root{
+  --bg:#f3f1eb; --surface:#fcfbf8; --sunk:#ebe8df; --ink:#17221f; --muted:#59655f; --line:#e1ddd2;
+  --pine:#13251f; --pine-ink:#b9cac2; --accent:#1d6650; --accent-deep:#144c3b; --signal:#bd4a19; --glow:#f2a873;
+  --pending:#7d4f08; --pending-bg:#f7e9c4; --approved:#195d45; --approved-bg:#d8ebe0; --flagged:#97301f; --flagged-bg:#f6dad3;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.5 var(--sans);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+body.open{overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+ul,ol{list-style:none}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+h1{font:500 clamp(28px,3.4vw,40px)/1.1 var(--serif);letter-spacing:-.015em}
+h2{font:600 18px/1.3 var(--serif)}
+.eyebrow{font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:7px}
+
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:30px;padding:22px 14px 16px;color:var(--pine-ink);background:radial-gradient(130% 55% at 0 100%,#25493c,transparent 70%),var(--pine)}
+.brand{display:flex;align-items:center;gap:10px;padding:0 10px;font:600 21px var(--serif);color:#fff}
+.brand svg{width:27px;height:27px;color:var(--glow);stroke-width:1.3}
+.nav{position:relative;display:flex;flex-direction:column;gap:4px}
+.nav-ind{position:absolute;left:0;top:0;border-radius:9px;background:rgba(255,255,255,.1);transition:transform .42s var(--ease)}
+.nav-ind::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:3px;background:var(--glow)}
+.nav button{position:relative;display:flex;align-items:center;gap:11px;padding:10px 14px;border-radius:9px;text-align:left;font-weight:500;transition:color .2s,transform .15s}
+.nav button:hover,.nav [aria-current]{color:#fff}
+.nav button:active{transform:scale(.97)}
+.badge{margin-left:auto;min-width:22px;padding:0 6px;border-radius:20px;background:var(--signal);color:#fff;font:600 11px/20px var(--mono);text-align:center;transition:opacity .3s,scale .3s var(--ease)}
+.badge.zero{opacity:0;scale:.4}
+.user{margin-top:auto;display:flex;align-items:center;gap:10px;padding:14px 8px 0;border-top:1px solid rgba(255,255,255,.13)}
+.user b{display:block;color:#fff;font-weight:600}
+.user small{display:block;font-size:11.5px}
+.av{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;font:600 12px var(--mono);background:hsl(var(--h,22) 55% 84%);color:hsl(var(--h,22) 55% 21%)}
+.av.lg{width:58px;height:58px;font-size:17px;margin-bottom:14px}
+
+main{width:100%;max-width:1180px;margin:0 auto;padding:36px clamp(16px,3.6vw,46px) 110px}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:26px}
+.lede{margin-top:8px;color:var(--muted)}
+.rise{animation:rise .6s var(--ease) backwards;animation-delay:calc(var(--i,0)*75ms)}
+.ready .rise{animation-delay:calc(var(--i,0)*30ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{padding:9px 15px;border-radius:9px;border:1px solid var(--line);background:var(--surface);font-weight:600;transition:transform .15s var(--ease),border-color .2s,background-color .2s}
+.btn:hover{transform:translateY(-1px);border-color:#b7b09e}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-deep)}
+.btn.danger{color:var(--flagged)}
+.btn:disabled{opacity:.4;cursor:default;transform:none;border-color:var(--line)}
+
+.card,.panel,.table{background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.kpi{padding:16px 18px 18px}
+.kpi h3{font-size:12.5px;font-weight:600;color:var(--muted)}
+.val{display:block;margin-top:6px;font:500 40px/1.2 var(--mono);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.kpi p{font-size:12.5px;color:var(--muted)}
+.viz{display:flex;gap:3px;height:6px;margin-top:14px;border-radius:3px}
+.viz i{flex:1;border-radius:3px;background:var(--sunk);transition:background-color .4s}
+.viz i[data-s=Pending]{background:#d5962a}
+.viz i[data-s=Approved],.viz i[data-s=on]{background:var(--accent)}
+.viz i[data-s=Flagged]{background:#c14637}
+.viz.bar{background:var(--sunk);overflow:hidden}
+.viz.bar i{background:var(--accent);transform-origin:left;transform:scaleX(var(--v));animation:grow 1.1s .35s var(--ease) backwards}
+@keyframes grow{from{transform:scaleX(0)}}
+
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
+.panel{padding:20px 22px 10px}
+.news li{padding:15px 0;border-top:1px solid var(--line)}
+.news li:first-child{border:0}
+.meta{display:flex;align-items:center;gap:9px;font:500 11px var(--mono);color:var(--muted)}
+.tag{padding:1px 7px;border-radius:5px;background:var(--sunk);color:var(--ink);font-weight:700}
+.news h3{font-size:14.5px;margin:6px 0 2px}
+.news p{color:var(--muted)}
+.day{margin-top:8px}
+.day li{position:relative;display:grid;grid-template-columns:46px 1fr;gap:28px;padding:12px 0}
+.day li::before{content:"";position:absolute;left:59px;top:0;bottom:0;width:1px;background:var(--line)}
+.day li:first-child::before{top:18px}
+.day li:last-child::before{bottom:auto;height:18px}
+.day li::after{content:"";position:absolute;left:55px;top:18px;width:9px;height:9px;border-radius:50%;background:var(--surface);border:2px solid var(--accent)}
+.day li:first-child::after{background:var(--signal);border-color:var(--signal);box-shadow:0 0 0 4px #bd4a1926}
+.day time{font:600 12.5px/21px var(--mono)}
+.day b{display:block;font-weight:600}
+.day small{color:var(--muted)}
+.next{margin-left:8px;font:700 10px var(--mono);color:var(--signal);text-transform:uppercase;letter-spacing:.08em}
+
+.search{display:flex;align-items:center;gap:9px;width:min(350px,100%);padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted)}
+.search:focus-within{outline:2px solid var(--signal);outline-offset:2px}
+.search input{flex:1;min-width:0;padding:10px 0;border:0;background:none;color:var(--ink);outline:0}
+.seg{position:relative;display:flex;gap:2px;overflow:auto hidden;margin-bottom:18px;box-shadow:inset 0 -1px var(--line)}
+.seg button{display:flex;gap:7px;align-items:center;padding:9px 13px 11px;white-space:nowrap;font-weight:600;color:var(--muted);transition:color .2s,transform .15s}
+.seg button:hover,.seg [aria-pressed=true]{color:var(--ink)}
+.seg button:active{transform:scale(.95)}
+.seg button:focus-visible{outline-offset:-3px}
+.seg .n{display:inline-block;min-width:21px;border-radius:10px;background:var(--sunk);font:600 11px/19px var(--mono);text-align:center}
+.ind{position:absolute;left:0;bottom:0;width:100px;height:2px;background:var(--accent);transform-origin:left;transition:transform .38s var(--ease)}
+
+.table{overflow:hidden}
+.thead,.row button{display:grid;grid-template-columns:68px minmax(110px,1fr) minmax(0,1.9fr) 82px 92px 92px;gap:14px;align-items:center;padding:0 18px}
+.thead{height:38px;font:700 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);background:#f8f6f1}
+.row{position:relative;transition:opacity .3s,transform .3s var(--ease)}
+.row:not([hidden])~.row{border-top:1px solid var(--line)}
+.row.leaving{opacity:0;transform:translateX(40px);transition-delay:.5s}
+.row button{width:100%;min-height:66px;text-align:left;transition:background-color .15s}
+.row button:hover{background:#f4f1e9}
+.row button:active{background:var(--sunk)}
+.row button:focus-visible{outline-offset:-3px}
+.row.flash::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;animation:flash 1.1s .15s ease-out}
+.row[data-s=Approved]::after{background:var(--approved)}
+.row[data-s=Flagged]::after{background:var(--flagged)}
+.row[data-s=Pending]::after{background:#d5962a}
+@keyframes flash{18%{opacity:.16}}
+.id{font:600 12px var(--mono);color:var(--muted)}
+.who b{display:block;font-weight:600}
+.who small,.when{color:var(--muted);font-size:12.5px}
+.sum{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.amt{font:600 12.5px var(--mono);text-align:right}
+.chip{justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.chip[data-s=Pending]{color:var(--pending);background:var(--pending-bg)}
+.chip[data-s=Approved]{color:var(--approved);background:var(--approved-bg)}
+.chip[data-s=Flagged]{color:var(--flagged);background:var(--flagged-bg)}
+.empty{padding:46px 18px;text-align:center;color:var(--muted)}
+
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:12px;margin-bottom:34px}
+.people li{display:grid}
+.person,.tile{display:flex;gap:13px;align-items:flex-start;text-align:left;padding:17px;transition:transform .22s var(--ease),border-color .22s,box-shadow .22s}
+.person:hover,.tile:hover{transform:translateY(-3px);border-color:#b3ac99;box-shadow:0 8px 22px #13251f12}
+.person:active,.tile:active{transform:scale(.98)}
+.person b{display:block;font-size:14.5px}
+.person small,.tile small{display:block;color:var(--muted);font-size:12.5px}
+.person .meta{margin-top:11px;gap:14px}
+.st{display:inline-flex;align-items:center;gap:6px}
+.st::before{content:"";width:8px;height:8px;border-radius:50%;background:#2a9469}
+.st[data-s="In Focus"]::before{background:#765bc0}
+.st[data-s=OOO]::before{background:none;border:1.5px solid #80867f}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.tile svg{width:38px;height:38px;padding:8px;border-radius:10px;background:var(--approved-bg);color:var(--accent)}
+
+.scrim{position:fixed;inset:0;z-index:3;background:rgba(12,26,21,.44);opacity:0;pointer-events:none;transition:opacity .3s}
+.drawer{position:fixed;z-index:4;top:10px;right:10px;bottom:10px;width:min(430px,calc(100% - 20px));display:flex;flex-direction:column;padding:28px;overflow:auto;background:var(--surface);border-radius:18px;box-shadow:0 24px 70px rgba(10,24,19,.3);transform:translateX(calc(100% + 90px));visibility:hidden;transition:transform .3s var(--ease),visibility 0s .3s}
+.open .scrim{opacity:1;pointer-events:auto}
+.open .drawer{transform:none;visibility:visible;transition:transform .42s var(--ease),visibility 0s}
+.close{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:8px;font-size:22px;line-height:1;color:var(--muted)}
+.close:hover{background:var(--sunk)}
+.drawer h2{font-size:27px;margin:0 36px 8px 0}
+.drawer .chip,.drawer .av{align-self:flex-start}
+.figure{font:500 34px var(--mono);letter-spacing:-.04em;margin:22px 0 4px}
+.drawer dl{margin-top:22px;border-top:1px solid var(--line)}
+.drawer dl div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line)}
+.drawer dt{color:var(--muted)}
+.drawer dd{text-align:right;font-weight:600;overflow-wrap:anywhere}
+.foot{display:flex;gap:8px;margin-top:auto;padding-top:24px}
+.foot .btn{flex:1;padding:12px}
+
+.toasts{position:fixed;z-index:5;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;width:min(380px,calc(100% - 36px))}
+.toast{position:relative;overflow:hidden;display:flex;align-items:center;gap:8px;padding:13px 10px 14px 16px;border-radius:12px;background:var(--pine);color:#fff;box-shadow:0 12px 32px rgba(10,24,19,.28);animation:toast-in .42s var(--ease);transition:opacity .2s,transform .2s}
+@keyframes toast-in{from{opacity:0;transform:translateY(20px) scale(.95)}}
+.toast.out{opacity:0;transform:translateX(32px)}
+.toast div{flex:1;min-width:0}
+.toast b{display:block}
+.toast span{display:block;font-size:12.5px;color:var(--pine-ink)}
+.toast button{padding:5px 10px;border-radius:7px;font-weight:600}
+.toast .undo{background:rgba(255,255,255,.12);color:#ffc7a0}
+.toast button:hover{background:rgba(255,255,255,.2)}
+.toast i{position:absolute;left:0;bottom:0;width:100%;height:2px;background:var(--glow);transform-origin:left}
+
+@media (max-width:1060px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .thead{display:none}
+  .row button{grid-template-columns:auto 1fr auto;grid-template-areas:"who who chip" "sum sum sum" "id when amt";gap:5px 12px;padding:13px 16px}
+  .id{grid-area:id}.who{grid-area:who}.sum{grid-area:sum}.amt{grid-area:amt}.when{grid-area:when}.row .chip{grid-area:chip}
+}
+@media (max-width:780px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+  .side{z-index:2;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px;padding:12px}
+  .user{margin:0 0 0 auto;border:0;padding:0}
+  .user small,.nav button svg,.nav-ind::before{display:none}
+  .nav{order:3;width:100%;flex-direction:row}
+  .nav button{flex:1;justify-content:center;gap:7px;padding:9px 6px}
+  .badge{margin:0}
+  .tiles{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}
+  .toast i{opacity:0}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side">
+    <div class="brand"><i data-icon="mark"></i>Meridian</div>
+    <nav class="nav" id="nav" aria-label="Primary"><span class="nav-ind" aria-hidden="true"></span></nav>
+    <div class="user">
+      <span class="av">MC</span>
+      <span><b>Maya Chen</b><small>Operations Lead · Austin</small></span>
+    </div>
+  </aside>
+  <main>
+    <section id="view-home" aria-label="Home">
+      <header class="head rise">
+        <div>
+          <p class="eyebrow">Thursday, Oct 15</p>
+          <h1>Good morning, Maya</h1>
+          <p class="lede" id="lede"></p>
+        </div>
+        <div class="actions">
+          <button class="btn primary" data-act="review">Review Pending</button>
+          <button class="btn" data-act="timeoff">Request Time Off</button>
+          <button class="btn" data-act="room">Book Meeting Room</button>
+        </div>
+      </header>
+      <div class="kpis" id="kpis"></div>
+      <div class="cols">
+        <section class="panel rise" style="--i:5"><h2>Company Announcements</h2><ul class="news" id="news"></ul></section>
+        <section class="panel rise" style="--i:6"><h2>Today's Schedule</h2><ol class="day" id="day"></ol></section>
+      </div>
+    </section>
+
+    <section id="view-approvals" aria-label="Approvals" hidden>
+      <header class="head rise">
+        <div><p class="eyebrow">Requests queue</p><h1>Approvals</h1><p class="lede">Open a request to approve or flag it.</p></div>
+        <label class="search"><i data-icon="search"></i><input id="q" type="search" placeholder="Search ID, requester, category…" aria-label="Search requests by ID, requester, category, or summary"></label>
+      </header>
+      <div class="seg rise" style="--i:1" id="tabs" role="group" aria-label="Filter by status"></div>
+      <div class="table rise" style="--i:2">
+        <div class="thead" aria-hidden="true"><span>ID</span><span>Requester</span><span>Summary</span><span style="text-align:right">Amount</span><span>Submitted</span><span>Status</span></div>
+        <ul id="rows"></ul>
+        <p class="empty" id="empty" hidden></p>
+      </div>
+    </section>
+
+    <section id="view-people" aria-label="People and Hub" hidden>
+      <header class="head rise">
+        <div><p class="eyebrow">Directory &amp; self-service</p><h1>People &amp; Hub</h1><p class="lede">Local times shown as of 09:12 in Austin.</p></div>
+      </header>
+      <div class="seg rise" style="--i:1" id="depts" role="group" aria-label="Filter by department"></div>
+      <ul class="people" id="people"></ul>
+      <h2 class="rise" style="--i:7">Self-Service</h2>
+      <div class="tiles" id="tiles"></div>
+    </section>
+  </main>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title" inert></aside>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+const VIEWS=[['home','Home'],['approvals','Approvals'],['people','People & Hub']];
+const FILTERS=['All','Pending','Approved','Flagged'];
+const DEPTS=['All','Operations','Engineering','Design','Finance'];
+const requests=[
+  {id:'REQ-204',who:'Devon Brooks',cat:'Software',amt:'$1,440/yr',when:'Today 09:10',status:'Pending',due:true,sum:'Annual Figma seats for 3 new product designers.'},
+  {id:'REQ-203',who:'Priya Nair',cat:'Travel',amt:'$680',when:'Today 08:25',status:'Pending',due:true,sum:'Client site visit flight and hotel in Denver (Oct 21–22).'},
+  {id:'REQ-202',who:'Samir Patel',cat:'Equipment',amt:'$2,150',when:'Yesterday',status:'Pending',sum:'Replacement workstation laptop for field coordinator.'},
+  {id:'REQ-201',who:'Hannah Ortiz',cat:'Time Off',amt:'3 days',when:'Oct 13',status:'Approved',sum:'PTO request for Nov 4–6; backup coverage confirmed.'},
+  {id:'REQ-200',who:'Lucas Meyer',cat:'Vendor',amt:'$4,800',when:'Oct 12',status:'Flagged',sum:'Unbudgeted courier surcharge; needs finance code before payout.'}
+];
+const people=[
+  {name:'Devon Brooks',role:'Design Lead',dept:'Design',tz:'CT',status:'Available',email:'devon@meridian.internal',h:22},
+  {name:'Priya Nair',role:'Account Director',dept:'Operations',tz:'MT',status:'In Focus',email:'priya@meridian.internal',h:262},
+  {name:'Samir Patel',role:'Systems Engineer',dept:'Engineering',tz:'ET',status:'Available',email:'samir@meridian.internal',h:200},
+  {name:'Hannah Ortiz',role:'People Partner',dept:'Operations',tz:'CT',status:'OOO',email:'hannah@meridian.internal',h:340},
+  {name:'Lucas Meyer',role:'FP&A Manager',dept:'Finance',tz:'ET',status:'Available',email:'lucas@meridian.internal',h:45},
+  {name:'Tessa Kim',role:'Frontend Engineer',dept:'Engineering',tz:'PT',status:'In Focus',email:'tessa@meridian.internal',h:150}
+];
+const KPIS=[
+  {label:'Pending Approvals',live:true},
+  {label:'Team Availability',value:'84%',sub:'151 of 180 active',bar:.84},
+  {label:'Open IT Tickets',value:'7',sub:'-3 vs. last week',pips:'<i data-s="on"></i>'.repeat(7)+'<i></i>'.repeat(3)},
+  {label:'Q4 Goal Progress',value:'68%',sub:'On track',bar:.68}
+];
+const NEWS=[
+  ['Q4 Benefits Open Enrollment','HR','2h ago','Review medical and dental selections before Friday, Oct 23.'],
+  ['Austin Office Wi-Fi Maintenance','IT','Yesterday','Brief 15-minute reset scheduled Saturday at 6:00 AM CT.'],
+  ['New Client Onboarding Playbook v2','Ops','Oct 13','Updated checklist and handoff templates now live in Hub.']
+];
+const SCHEDULE=[['09:30','Ops Daily Standup','Room B / Zoom'],['11:00','Vendor Budget Review','Finance'],['14:00','New Hire Orientation','Floor 3'],['16:15','Weekly Systems Check','IT Lead']];
+const TILES=[
+  {icon:'ticket',title:'Submit IT Ticket',desc:'Hardware, VPN, or access help',done:['IT ticket started','IT will follow up with you by email.']},
+  {icon:'receipt',title:'Expense Reimbursement',desc:'Upload receipts for payroll',done:['Expense claim started','Add your receipts to send it to payroll.']},
+  {icon:'desk',title:'Reserve Desk / Room',desc:'Austin & Denver offices',done:['Reservation request sent','We will confirm availability shortly.']}
+];
+const QUICK={
+  timeoff:['Time off request started','Your manager will be asked to review the dates.'],
+  room:['Room booking requested','A confirmation will follow shortly.']
+};
+const ICONS={
+  mark:'<circle cx="12" cy="12" r="9.5"/><path d="M12 2.5c-6.5 5-6.5 14 0 19 6.5-5 6.5-14 0-19M2.5 12h19"/>',
+  home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+  approvals:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/>',
+  people:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.5-5.5 6-5.5s6 2 6 5.5M16 5a3.3 3.3 0 010 6.3M18 15c2 .8 3 2.5 3 5"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  ticket:'<path d="M3 6h18v4a2 2 0 000 4v4H3v-4a2 2 0 000-4zM14 6v12"/>',
+  receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
+  desk:'<path d="M3 7h18M5 7v12M19 7v12M13 7v6h6"/>'
+};
+
+const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
+const EASE='cubic-bezier(.2,.8,.2,1)', calm=matchMedia('(prefers-reduced-motion: reduce)');
+const icon=name=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+const initials=name=>name.split(' ').map(w=>w[0]).join('');
+const localTime=tz=>String(9+{ET:1,CT:0,MT:-1,PT:-2}[tz]).padStart(2,'0')+':12';
+const facts=list=>list.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+const app=$('#app'), drawer=$('#drawer'), q=$('#q'), rowEl={};
+let current='home', filter='All', dept='All', pendingCommit, lastFocus;
+
+/* ---------- initial render ---------- */
+$$('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
+$('#nav').insertAdjacentHTML('beforeend',VIEWS.map(([key,label])=>`<button data-view="${key}"${key===current?' aria-current="page"':''}>${icon(key)}${label}${key==='approvals'?'<span class="badge" id="badge"></span>':''}</button>`).join(''));
+$('#kpis').innerHTML=KPIS.map((k,i)=>`<article class="card kpi rise" style="--i:${i+1}"><h3>${k.label}</h3>
+  <span class="val"${k.live?' id="kv"':''}>${k.value||''}</span><p${k.live?' id="ks"':''}>${k.sub||''}</p>
+  ${k.bar?`<div class="viz bar" aria-hidden="true"><i style="--v:${k.bar}"></i></div>`:`<div class="viz" aria-hidden="true"${k.live?' id="pips"':''}>${k.pips||'<i></i>'.repeat(requests.length)}</div>`}</article>`).join('');
+$('#news').innerHTML=NEWS.map(([title,team,time,body])=>`<li><div class="meta"><span class="tag">${team}</span>${time}</div><h3>${title}</h3><p>${body}</p></li>`).join('');
+$('#day').innerHTML=SCHEDULE.map(([time,title,place],i)=>`<li><time>${time}</time><div><b>${title}${i?'':'<span class="next">Next</span>'}</b><small>${place}</small></div></li>`).join('');
+requests.forEach(r=>{
+  const li=document.createElement('li');
+  li.className='row';
+  li.innerHTML=`<button data-req="${r.id}" aria-haspopup="dialog"><span class="id">${r.id}</span><span class="who"><b>${r.who}</b><small>${r.cat}</small></span><span class="sum">${r.sum}</span><span class="amt">${r.amt}</span><span class="when">${r.when}</span><span class="chip" data-s="${r.status}">${r.status}</span></button>`;
+  li.onanimationend=()=>li.classList.remove('flash');
+  $('#rows').append(rowEl[r.id]=li);
+});
+function buildSeg(el,items,active,label){
+  el.innerHTML=items.map(v=>`<button data-v="${v}" aria-pressed="${v===active}">${label(v)}</button>`).join('')+'<span class="ind" aria-hidden="true"></span>';
+}
+buildSeg($('#tabs'),FILTERS,filter,v=>`${v}<span class="n" id="n-${v}"></span>`);
+buildSeg($('#depts'),DEPTS,dept,v=>v);
+$('#people').innerHTML=people.map((p,i)=>`<li class="rise" style="--i:${i+2}"><button class="card person" data-person="${i}" aria-haspopup="dialog">
+  <span class="av" style="--h:${p.h}">${initials(p.name)}</span>
+  <span><b>${p.name}</b><small>${p.role} · ${p.dept}</small><span class="meta"><span class="st" data-s="${p.status}">${p.status}</span><span>${localTime(p.tz)} ${p.tz}</span></span></span></button></li>`).join('');
+$('#tiles').innerHTML=TILES.map((t,i)=>`<button class="card tile rise" style="--i:${i+8}" data-tile="${i}">${icon(t.icon)}<span><b>${t.title}</b><small>${t.desc}</small></span></button>`).join('');
+
+/* ---------- motion helpers ---------- */
+function animate(el,frames,options){ if(!calm.matches) el.animate(frames,{easing:EASE,duration:340,...options}); }
+function enter(el){ animate(el,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}]); }
+function bump(el,value){
+  if(el.textContent===String(value)) return;
+  const first=!el.textContent;
+  el.textContent=value;
+  if(!first) animate(el,[{opacity:0,transform:'translateY(45%)'},{opacity:1,transform:'none'}],{duration:420});
+}
+function flip(items,mutate){
+  const before=new Map(items.map(el=>[el,el.hidden?null:el.getBoundingClientRect()]));
+  mutate();
+  items.forEach(el=>{
+    const from=before.get(el);
+    if(!from||el.hidden) return;
+    const to=el.getBoundingClientRect(), x=from.left-to.left, y=from.top-to.top;
+    if(x||y) animate(el,[{transform:`translate(${x}px,${y}px)`},{transform:'none'}]);
+  });
+}
+function placeNav(){
+  const b=$('#nav [aria-current]'), ind=$('.nav-ind');
+  ind.style.width=b.offsetWidth+'px';
+  ind.style.height=b.offsetHeight+'px';
+  ind.style.transform=`translate(${b.offsetLeft}px,${b.offsetTop}px)`;
+}
+function slide(seg){
+  const b=$('[aria-pressed=true]',seg);
+  $('.ind',seg).style.transform=`translateX(${b.offsetLeft}px) scaleX(${b.offsetWidth/100})`;
+}
+function pick(seg,value){
+  $$('button',seg).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===value));
+  slide(seg);
+}
+
+/* ---------- views and queue state ---------- */
+function go(name,after){
+  if(name===current) return after?.();
+  const order=VIEWS.map(v=>v[0]), dir=Math.sign(order.indexOf(name)-order.indexOf(current));
+  const old=$('#view-'+current);
+  current=name;
+  $$('#nav button').forEach(b=>b.dataset.view===name?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  placeNav();
+  const swap=()=>{
+    order.forEach(k=>$('#view-'+k).hidden=k!==current);
+    $$('.seg',$('#view-'+current)).forEach(slide);
+    scrollTo(0,0);
+    after?.();
+  };
+  if(calm.matches) return swap();
+  old.animate([{opacity:1},{opacity:0,transform:`translateY(${-10*dir}px)`}],{duration:130,easing:'ease-in'}).onfinish=swap;
+}
+const shows=r=>(filter==='All'||r.status===filter)&&`${r.id} ${r.who} ${r.cat} ${r.sum}`.toLowerCase().includes(q.value.trim().toLowerCase());
+function commit(){
+  clearTimeout(pendingCommit);
+  flip($$('.row'),()=>requests.forEach(r=>{
+    const li=rowEl[r.id], was=li.hidden;
+    li.hidden=!shows(r);
+    li.classList.remove('leaving');
+    if(was&&!li.hidden) enter(li);
+  }));
+  const empty=$('#empty'), term=q.value.trim();
+  empty.hidden=requests.some(shows);
+  empty.textContent=term?`No ${filter==='All'?'':filter.toLowerCase()+' '}requests match “${term}”.`:`Queue clear. No ${filter.toLowerCase()} requests right now.`;
+  if(document.activeElement?.closest('.row[hidden]')) ($('.row:not([hidden]) button')||q).focus();
+}
+function refresh(){
+  const count=s=>requests.filter(r=>s==='All'||r.status===s).length;
+  const pending=count('Pending'), due=requests.filter(r=>r.due&&r.status==='Pending').length;
+  bump($('#badge'),pending);
+  $('#badge').classList.toggle('zero',!pending);
+  bump($('#kv'),pending);
+  $('#ks').textContent=due?`${due} due today`:pending?'None due today':'Queue is clear';
+  $$('#pips i').forEach((pip,i)=>pip.dataset.s=requests[i].status);
+  FILTERS.forEach(f=>bump($('#n-'+f),count(f)));
+  $('#lede').textContent=(pending?`${pending} request${pending>1?'s are':' is'} waiting on you.`:'Your approval queue is clear.')+' Next up: standup at 09:30.';
+  requests.forEach(r=>{
+    const li=rowEl[r.id], chip=$('.chip',li);
+    li.dataset.s=r.status;
+    if(chip.dataset.s===r.status) return;
+    chip.dataset.s=chip.textContent=r.status;
+    animate(chip,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1.1)',offset:.7},{transform:'none'}],{duration:440,delay:150,fill:'backwards'});
+  });
+}
+function setStatus(r,status){
+  r.status=status;
+  refresh();
+  const li=rowEl[r.id];
+  li.classList.remove('flash');
+  void li.offsetWidth;
+  li.classList.add('flash');
+  clearTimeout(pendingCommit);
+  let leaving=false;
+  requests.forEach(x=>{
+    const el=rowEl[x.id], out=!el.hidden&&!shows(x);
+    el.classList.toggle('leaving',out);
+    leaving=leaving||out;
+  });
+  if(leaving) pendingCommit=setTimeout(commit,calm.matches?200:820);
+  else commit();
+}
+function decide(r,status){
+  const previous=r.status;
+  closeDrawer();
+  setStatus(r,status);
+  toast(`${r.id} ${status.toLowerCase()}`,`${r.who} · ${r.cat} · ${r.amt}`,{key:r.id,undo:()=>{
+    setStatus(r,previous);
+    toast('Change undone',`${r.id} is ${previous.toLowerCase()} again.`,{key:r.id});
+    if(current==='approvals'&&!rowEl[r.id].hidden) $('button',rowEl[r.id]).focus();
+  }});
+}
+
+/* ---------- drawer and toasts ---------- */
+function openDrawer(html){
+  lastFocus=document.activeElement;
+  drawer.innerHTML=`<button class="close" data-close aria-label="Close details">×</button>${html}`;
+  drawer.scrollTop=0;
+  document.body.classList.add('open');
+  drawer.inert=false;
+  app.inert=true;
+  $('.close',drawer).focus({preventScroll:true});
+}
+function closeDrawer(){
+  if(!document.body.classList.contains('open')) return;
+  document.body.classList.remove('open');
+  drawer.inert=true;
+  app.inert=false;
+  lastFocus?.focus({preventScroll:true});
+}
+function openRequest(r){
+  openDrawer(`<p class="eyebrow">${r.id} · ${r.cat}</p><h2 id="d-title">${r.who}</h2><span class="chip" data-s="${r.status}">${r.status}</span>
+    <div class="figure">${r.amt}</div><p>${r.sum}</p>
+    <dl>${facts([['Request ID',r.id],['Requester',r.who],['Category',r.cat],['Amount',r.amt],['Submitted',r.when],['Due',r.due?'Today':'No due date set']])}</dl>
+    <div class="foot">
+      <button class="btn primary" data-set="Approved" data-id="${r.id}"${r.status==='Approved'?' disabled':''}>Approve</button>
+      <button class="btn danger" data-set="Flagged" data-id="${r.id}"${r.status==='Flagged'?' disabled':''}>Flag</button>
+    </div>`);
+}
+function openPerson(i){
+  const p=people[i];
+  openDrawer(`<span class="av lg" style="--h:${p.h}">${initials(p.name)}</span><h2 id="d-title">${p.name}</h2><p>${p.role}</p>
+    <dl>${facts([['Department',p.dept],['Status',`<span class="st" data-s="${p.status}">${p.status}</span>`],['Time zone',`${p.tz} · ${localTime(p.tz)} local`],['Email',p.email]])}</dl>
+    <div class="foot"><button class="btn primary" data-ping="${i}">Send Quick Ping</button></div>`);
+}
+function dismiss(t){
+  if(t.classList.contains('out')) return;
+  t.classList.add('out');
+  setTimeout(()=>t.remove(),220);
+}
+function toast(title,detail,{key='',undo}={}){
+  const box=$('#toasts'), open=$$('.toast:not(.out)',box);
+  open.filter((t,i)=>(key&&t.dataset.key===key)||i<open.length-2).forEach(dismiss);
+  const t=document.createElement('div');
+  t.className='toast';
+  t.dataset.key=key;
+  t.innerHTML=`<div><b>${title}</b><span>${detail}</span></div>${undo?'<button class="undo">Undo</button>':''}<button class="x" aria-label="Dismiss notification">×</button><i></i>`;
+  box.append(t);
+  const timer=$('i',t).animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:undo?7000:4000,fill:'forwards'});
+  timer.onfinish=()=>dismiss(t);
+  t.onmouseenter=t.onfocusin=()=>timer.pause();
+  t.onmouseleave=t.onfocusout=()=>{ if(!t.matches(':hover,:focus-within')) timer.play(); };
+  $('.x',t).onclick=()=>dismiss(t);
+  if(undo) $('.undo',t).onclick=()=>{ dismiss(t); undo(); };
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b) return;
+  const d=b.dataset;
+  if(d.view) go(d.view);
+  else if(d.act==='review'){
+    filter='Pending';
+    q.value='';
+    pick($('#tabs'),filter);
+    commit();
+    go('approvals',()=>$('#tabs [data-v=Pending]').focus({preventScroll:true}));
+  }
+  else if(d.act) toast(...QUICK[d.act],{key:d.act});
+  else if(d.req) openRequest(requests.find(r=>r.id===d.req));
+  else if(d.set) decide(requests.find(r=>r.id===d.id),d.set);
+  else if(d.person) openPerson(+d.person);
+  else if(d.ping){
+    const p=people[+d.ping], first=p.name.split(' ')[0];
+    const note={Available:`${first} is available now.`,'In Focus':`${first} is in focus and will see it afterward.`,OOO:`${first} is out of office and will see it on return.`};
+    closeDrawer();
+    toast(`Ping sent to ${p.name}`,note[p.status],{key:p.email});
+  }
+  else if(d.tile) toast(...TILES[+d.tile].done,{key:'tile'+d.tile});
+  else if('close' in d) closeDrawer();
+});
+$('#tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b) return;
+  filter=b.dataset.v;
+  pick($('#tabs'),filter);
+  commit();
+});
+$('#depts').addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b) return;
+  dept=b.dataset.v;
+  pick($('#depts'),dept);
+  const cards=$$('#people li');
+  flip(cards,()=>cards.forEach((li,i)=>li.hidden=dept!=='All'&&people[i].dept!==dept));
+});
+q.addEventListener('input',commit);
+$('#scrim').addEventListener('click',closeDrawer);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeDrawer();
+  if(e.key==='/'&&current==='approvals'&&document.activeElement!==q&&!app.inert){ e.preventDefault(); q.focus(); }
+});
+addEventListener('resize',()=>{ placeNav(); $$('.seg',$('#view-'+current)).forEach(slide); });
+
+refresh();
+commit();
+placeNav();
+setTimeout(()=>document.body.classList.add('ready'),1300);
+</script>
+</body>
+</html>

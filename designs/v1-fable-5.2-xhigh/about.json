@@ -1,0 +1,12 @@
+{
+  "id": "v1-fable-5.2-xhigh",
+  "prompt": "v1",
+  "model": "Fable 5.2",
+  "effort": "xhigh",
+  "madeWith": "Claude Code",
+  "outputTokens": 71244,
+  "made": "2026-12-24",
+  "addedBy": "danielaicc",
+  "caseStudy": "2026-12-claude",
+  "caseStudyLetter": "F"
+}

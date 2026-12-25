@@ -1,0 +1,70 @@
+CONTROLLED UI DESIGN BENCHMARK — FOLLOW EXECUTION RULES STRICTLY
+- Single pass only. Do NOT run web searches, read outside files, run shell commands, spawn subagents, launch browsers, or invoke external skills/design plugins.
+- Zero external URLs, CDNs, webfonts, or external images: 100% offline, self-contained HTML with inline CSS, vanilla JS, and at most 10 simple inline SVG icons.
+- Use in-memory JS state only (do not use localStorage or sessionStorage).
+- Keep code clean and compact (~380–520 lines total): store repeated data items in JS arrays and render dynamically instead of duplicating markup.
+- Do NOT include model names, AI references, or benchmark commentary anywhere in the HTML.
+- Output rule: If you have a file-writing tool, write the single HTML file to `outputs/portal-<4-random-lowercase-alphanumeric-chars>.html` (choose 4 characters yourself without running any command) and reply with ONLY that file path. If you have no file-writing tool, reply with ONLY one complete HTML code block and no other text.
+
+TASK
+Design and build an interactive, single-file HTML prototype for **Meridian**, an internal company portal for a 180-person operations company. Logged-in user: **Maya Chen** (Operations Lead, Austin).
+
+CREATIVE DIRECTION (OPEN)
+Choose your own cohesive visual direction—light or dark theme, color palette, layout architecture (sidebar or top nav), typography (using intentional system font stacks, including monospace for IDs/metrics), spacing density, and motion feel. Aim for a polished, modern internal product crafted by a senior human designer—not a generic default template.
+
+REQUIRED PORTAL SHELL & 3 VIEWS (USE THESE EXACT COMPONENTS & DATA)
+
+Persistent Shell:
+- Brand mark ("Meridian"), primary navigation switching smoothly among the 3 views below, live pending-approvals badge count, and user badge ("Maya Chen", initials "MC").
+
+View 1 — Home (Daily Pulse):
+- Greeting ("Good morning, Maya" + "Thursday, Oct 15").
+- 4 KPI cards:
+  1) Pending Approvals: 3 ("2 due today") — must update live when items are approved/flagged in View 2.
+  2) Team Availability: 84% ("151 of 180 active")
+  3) Open IT Tickets: 7 ("-3 vs. last week")
+  4) Q4 Goal Progress: 68% ("On track")
+- 3 Quick Action buttons: "Review Pending" (switches to Approvals filtered to Pending), "Request Time Off" (shows confirmation toast), "Book Meeting Room" (shows confirmation toast).
+- 3 Company Announcements:
+  1) Q4 Benefits Open Enrollment | HR | 2h ago — Review medical and dental selections before Friday, Oct 23.
+  2) Austin Office Wi-Fi Maintenance | IT | Yesterday — Brief 15-minute reset scheduled Saturday at 6:00 AM CT.
+  3) New Client Onboarding Playbook v2 | Ops | Oct 13 — Updated checklist and handoff templates now live in Hub.
+- 4 Today's Schedule items:
+  1) 09:30 | Ops Daily Standup | Room B / Zoom
+  2) 11:00 | Vendor Budget Review | Finance
+  3) 14:00 | New Hire Orientation | Floor 3
+  4) 16:15 | Weekly Systems Check | IT Lead
+
+View 2 — Approvals (Requests Queue):
+- Filter tabs with live counts: All, Pending, Approved, Flagged.
+- Live search input filtering by ID, requester, category, or summary.
+- 5 Requests (stored in a JS array):
+  1) REQ-204 | Devon Brooks | Software | $1,440/yr | Today 09:10 | Pending | Annual Figma seats for 3 new product designers.
+  2) REQ-203 | Priya Nair | Travel | $680 | Today 08:25 | Pending | Client site visit flight and hotel in Denver (Oct 21–22).
+  3) REQ-202 | Samir Patel | Equipment | $2,150 | Yesterday | Pending | Replacement workstation laptop for field coordinator.
+  4) REQ-201 | Hannah Ortiz | Time Off | 3 days | Oct 13 | Approved | PTO request for Nov 4–6; backup coverage confirmed.
+  5) REQ-200 | Lucas Meyer | Vendor | $4,800 | Oct 12 | Flagged | Unbudgeted courier surcharge; needs finance code before payout.
+- Clicking any request opens a smooth slide-over detail drawer (or modal) with full details and working Approve / Flag buttons (Esc and backdrop click close it).
+- Approving or flagging updates the request immediately with a smooth row/status transition, updates tab counts + nav badge + Home "Pending Approvals" KPI, and shows an animated toast with a working Undo button.
+
+View 3 — People & Hub (Team Directory & Self-Service):
+- Department filter pills: All, Operations, Engineering, Design, Finance.
+- 6 Team Members (stored in a JS array):
+  1) Devon Brooks | Design Lead | Design | CT | Available | devon@meridian.internal
+  2) Priya Nair | Account Director | Operations | MT | In Focus | priya@meridian.internal
+  3) Samir Patel | Systems Engineer | Engineering | ET | Available | samir@meridian.internal
+  4) Hannah Ortiz | People Partner | Operations | CT | OOO | hannah@meridian.internal
+  5) Lucas Meyer | FP&A Manager | Finance | ET | Available | lucas@meridian.internal
+  6) Tessa Kim | Frontend Engineer | Engineering | PT | In Focus | tessa@meridian.internal
+- Clicking any person opens the shared detail drawer/modal with their details and a working "Send Quick Ping" action (shows confirmation toast).
+- 3 Self-Service Request tiles (each clickable with confirmation toast):
+  1) Submit IT Ticket — Hardware, VPN, or access help
+  2) Expense Reimbursement — Upload receipts for payroll
+  3) Reserve Desk / Room — Austin & Denver offices
+
+REQUIRED MOTION & INTERACTION CRAFT
+Include tasteful, compositor-friendly (transform/opacity) animations appropriate for a modern internal portal:
+1. Subtle staggered first-paint entrance choreography.
+2. Animated active navigation indicator and smooth transitions when switching between the 3 views.
+3. Responsive micro-interactions: hover/press feedback, smooth approval status/count transitions, and animated toast enter/exit.
+4. Smooth drawer/modal + backdrop transition, visible keyboard focus states, and `@media (prefers-reduced-motion: reduce)` support.
