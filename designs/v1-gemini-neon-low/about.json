@@ -1,0 +1,10 @@
+{
+  "id": "v1-gemini-neon-low",
+  "prompt": "v1",
+  "model": "Gemini Neon",
+  "effort": "low",
+  "madeWith": "Antigravity",
+  "outputTokens": 15109,
+  "made": "2026-12-26",
+  "addedBy": "danielaicc"
+}

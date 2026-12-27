@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meridian — Operations Portal</title>
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface-2: #faf9f6;
+    --ink: #17191c;
+    --ink-2: #4b5058;
+    --ink-3: #6e737b;
+    --line: #e4e1d9;
+    --line-strong: #d2cec3;
+    --accent: #0f5f59;
+    --accent-hover: #0b4a45;
+    --accent-soft: #eaf4f2;
+    --accent-line: #c2dfd9;
+    --amber: #a15207;
+    --amber-soft: #fdf3e7;
+    --green: #166534;
+    --green-soft: #ebf7ef;
+    --red: #a3261d;
+    --red-soft: #fbeeed;
+    --slate: #475569;
+    --slate-soft: #f0f2f5;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --shadow-float: 0 18px 48px -12px rgba(23, 25, 28, 0.16), 0 4px 12px -4px rgba(23, 25, 28, 0.08);
+    --shadow-card: 0 1px 2px rgba(23, 25, 28, 0.04);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: 0; padding: 0; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+  /* Layout Shell */
+  .app { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
+  .sidebar {
+    position: sticky; top: 0; height: 100vh;
+    display: flex; flex-direction: column;
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+    padding: 20px 14px 16px;
+    z-index: 10;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    padding: 4px 10px 22px;
+    font-weight: 650; font-size: 16px; letter-spacing: -0.02em;
+  }
+  .brand-mark {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: var(--ink); color: #fff;
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .brand-sub { display: block; font-size: 11px; font-weight: 500; color: var(--ink-3); letter-spacing: 0.02em; margin-top: -2px; }
+  .nav-group { position: relative; display: flex; flex-direction: column; gap: 3px; }
+  .nav-label {
+    font-size: 11px; font-weight: 600; color: var(--ink-3);
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 0 12px 8px;
+  }
+  .nav-indicator {
+    position: absolute; left: 0; right: 0; top: 0; height: 38px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-line);
+    border-radius: var(--radius-sm);
+    pointer-events: none;
+    transition: transform 280ms var(--ease), width 280ms var(--ease), height 280ms var(--ease), opacity 180ms ease;
+    opacity: 0;
+  }
+  .nav-item {
+    position: relative; z-index: 1;
+    height: 38px; padding: 0 12px;
+    display: flex; align-items: center; gap: 10px;
+    border-radius: var(--radius-sm);
+    color: var(--ink-2); font-weight: 500;
+    transition: color 180ms ease, transform 120ms ease;
+    text-align: left;
+  }
+  .nav-item:hover { color: var(--ink); }
+  .nav-item:active { transform: scale(0.985); }
+  .nav-item[aria-current="page"] { color: var(--accent); font-weight: 600; }
+  .nav-badge {
+    margin-left: auto;
+    min-width: 22px; height: 20px; padding: 0 6px;
+    border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    background: var(--amber-soft); color: var(--amber);
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+  .nav-badge.zero { background: var(--slate-soft); color: var(--ink-3); }
+  .sidebar-footer {
+    margin-top: auto; padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .user-card {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px; border-radius: var(--radius-sm);
+  }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+    display: grid; place-items: center;
+    font-size: 12px; font-weight: 650; letter-spacing: 0.02em;
+    color: #fff; background: var(--accent);
+  }
+  .avatar.lg { width: 46px; height: 46px; border-radius: 12px; font-size: 15px; }
+  .user-name { font-size: 13px; font-weight: 600; line-height: 1.25; }
+  .user-role { font-size: 12px; color: var(--ink-3); line-height: 1.25; }
+
+  /* Main */
+  .main { padding: 32px clamp(20px, 4vw, 48px) 56px; max-width: 1120px; width: 100%; margin: 0 auto; }
+  .view { display: none; }
+  .view.active { display: block; animation: viewIn 300ms var(--ease) both; }
+  .page-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap; margin-bottom: 24px;
+  }
+  .eyebrow {
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-3);
+    letter-spacing: 0.03em; text-transform: uppercase; margin-bottom: 4px;
+  }
+  h1 {
+    margin: 0; font-size: clamp(24px, 3vw, 30px);
+    font-weight: 650; letter-spacing: -0.03em; line-height: 1.15;
+  }
+  .subtitle { margin: 4px 0 0; color: var(--ink-2); font-size: 14px; }
+  .actions-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    height: 36px; padding: 0 14px; border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 550;
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+    box-shadow: var(--shadow-card);
+    transition: transform 140ms var(--ease), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-2); border-color: #bfb9ac; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0) scale(0.98); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-flag { background: var(--red-soft); border-color: #efc9c6; color: var(--red); }
+  .btn-flag:hover { background: #f8e0de; border-color: #e4aba7; }
+  .btn-ghost { border-color: transparent; background: transparent; box-shadow: none; color: var(--ink-2); }
+  .btn-ghost:hover { background: rgba(23,25,28,0.05); color: var(--ink); transform: none; }
+
+  /* KPI Grid */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 18px 18px 16px;
+    box-shadow: var(--shadow-card);
+    transition: border-color 180ms ease, transform 200ms var(--ease);
+  }
+  .kpi:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+  .kpi-label { font-size: 12px; font-weight: 550; color: var(--ink-2); display: flex; justify-content: space-between; align-items: center; }
+  .kpi-val {
+    font-family: var(--mono); font-size: 30px; font-weight: 600;
+    letter-spacing: -0.04em; line-height: 1.15; margin: 10px 0 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-meta { font-size: 12px; color: var(--ink-3); }
+  .kpi-meta.good { color: var(--green); font-weight: 500; }
+  .kpi-meta.warn { color: var(--amber); font-weight: 500; }
+  .meter { height: 4px; border-radius: 99px; background: var(--bg); overflow: hidden; margin-top: 10px; }
+  .meter > span { display: block; height: 100%; border-radius: 99px; background: var(--accent); transform-origin: left; transition: transform 500ms var(--ease); }
+
+  /* Panels */
+  .home-grid { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr); gap: 16px; align-items: start; }
+  .panel {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); box-shadow: var(--shadow-card); overflow: hidden;
+  }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px; border-bottom: 1px solid var(--line);
+  }
+  .panel-title { margin: 0; font-size: 14px; font-weight: 650; letter-spacing: -0.01em; }
+  .panel-count { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
+  .ann-list { list-style: none; margin: 0; padding: 0; }
+  .ann-item { padding: 16px 20px; border-bottom: 1px solid var(--line); transition: background-color 160ms ease; }
+  .ann-item:last-child { border-bottom: 0; }
+  .ann-item:hover { background: var(--surface-2); }
+  .ann-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+  .ann-title { font-weight: 600; font-size: 14px; letter-spacing: -0.01em; }
+  .ann-body { margin: 0; color: var(--ink-2); font-size: 13px; }
+  .ann-time { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
+
+  .tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 22px; padding: 0 8px; border-radius: 6px;
+    font-size: 11.5px; font-weight: 600; letter-spacing: 0.01em;
+    background: var(--slate-soft); color: var(--slate); white-space: nowrap;
+  }
+  .tag.pending { background: var(--amber-soft); color: var(--amber); }
+  .tag.approved, .tag.available { background: var(--green-soft); color: var(--green); }
+  .tag.flagged { background: var(--red-soft); color: var(--red); }
+  .tag.focus { background: var(--accent-soft); color: var(--accent); }
+  .tag.ooo { background: var(--slate-soft); color: var(--ink-3); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* Schedule */
+  .sched-list { list-style: none; margin: 0; padding: 8px 20px; }
+  .sched-item {
+    display: grid; grid-template-columns: 54px 12px 1fr; gap: 12px;
+    align-items: start; padding: 12px 0; position: relative;
+  }
+  .sched-item:not(:last-child)::after {
+    content: ""; position: absolute; left: 71px; top: 28px; bottom: -10px;
+    width: 1px; background: var(--line);
+  }
+  .sched-time { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--ink-2); padding-top: 1px; }
+  .sched-node {
+    width: 9px; height: 9px; border-radius: 50%; margin-top: 5px; justify-self: center;
+    background: var(--surface); border: 2px solid var(--line-strong); position: relative; z-index: 1;
+  }
+  .sched-item:first-child .sched-node { border-color: var(--accent); background: var(--accent); }
+  .sched-title { font-weight: 600; font-size: 13.5px; line-height: 1.3; }
+  .sched-meta { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+
+  /* Filter Toolbar */
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 16px;
+  }
+  .tabs {
+    position: relative; display: inline-flex; padding: 4px; gap: 2px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    box-shadow: var(--shadow-card);
+  }
+  .tab-indicator {
+    position: absolute; top: 4px; bottom: 4px; left: 0;
+    background: var(--ink); border-radius: 7px;
+    transition: transform 240ms var(--ease), width 240ms var(--ease);
+    pointer-events: none;
+  }
+  .tab {
+    position: relative; z-index: 1;
+    height: 30px; padding: 0 12px; border-radius: 7px;
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 550; color: var(--ink-2);
+    transition: color 180ms ease;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-selected="true"] { color: #fff; }
+  .tab-count { font-family: var(--mono); font-size: 11px; opacity: 0.72; }
+  .search-wrap { position: relative; flex: 0 1 280px; width: 100%; }
+  .search-wrap svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+  .search {
+    width: 100%; height: 38px; padding: 0 12px 0 34px;
+    border-radius: 10px; border: 1px solid var(--line);
+    background: var(--surface); font-size: 13px;
+    box-shadow: var(--shadow-card);
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+  }
+  .search:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+  /* Requests Table */
+  .req-list { width: 100%; border-collapse: collapse; }
+  .req-row {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1.8fr) 110px 104px 104px 20px;
+    align-items: center; gap: 14px;
+    padding: 15px 20px; width: 100%; text-align: left;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    transition: background-color 160ms ease, transform 140ms var(--ease);
+  }
+  .req-row:last-child { border-bottom: 0; }
+  .req-row:hover { background: var(--surface-2); }
+  .req-row:active { transform: scale(0.997); }
+  .req-row.flash { animation: rowFlash 650ms var(--ease); }
+  .req-head {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1.8fr) 110px 104px 104px 20px;
+    gap: 14px; padding: 10px 20px;
+    font-size: 11px; font-weight: 600; color: var(--ink-3);
+    letter-spacing: 0.05em; text-transform: uppercase;
+    background: var(--surface-2); border-bottom: 1px solid var(--line);
+  }
+  .req-id { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+  .req-who { font-weight: 600; font-size: 13.5px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .req-sum { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .req-amt { font-family: var(--mono); font-size: 13px; font-weight: 600; }
+  .req-date { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
+  .empty { padding: 44px 20px; text-align: center; color: var(--ink-2); }
+  .empty p { margin: 0 0 12px; }
+
+  /* People & Hub */
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .pill {
+    height: 32px; padding: 0 13px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 550; color: var(--ink-2);
+    background: var(--surface); border: 1px solid var(--line);
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 120ms ease;
+  }
+  .pill:hover { border-color: var(--line-strong); color: var(--ink); }
+  .pill:active { transform: scale(0.97); }
+  .pill[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .people-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 28px; }
+  .person-card {
+    display: flex; flex-direction: column; text-align: left;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 16px;
+    box-shadow: var(--shadow-card);
+    transition: border-color 180ms ease, transform 180ms var(--ease);
+  }
+  .person-card:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+  .person-card:active { transform: translateY(0) scale(0.99); }
+  .person-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .person-name { font-weight: 650; font-size: 14px; letter-spacing: -0.01em; line-height: 1.25; }
+  .person-role { font-size: 12.5px; color: var(--ink-2); }
+  .person-foot {
+    margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 12px; color: var(--ink-3);
+  }
+  .section-label {
+    font-size: 12px; font-weight: 650; color: var(--ink-2);
+    letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 12px;
+  }
+  .hub-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .hub-tile {
+    display: flex; align-items: flex-start; gap: 12px; text-align: left;
+    padding: 16px; border-radius: var(--radius);
+    background: var(--surface); border: 1px solid var(--line);
+    box-shadow: var(--shadow-card);
+    transition: border-color 180ms ease, transform 180ms var(--ease), background-color 160ms ease;
+  }
+  .hub-tile:hover { border-color: var(--accent-line); background: var(--accent-soft); transform: translateY(-2px); }
+  .hub-tile:active { transform: translateY(0) scale(0.99); }
+  .hub-icon {
+    width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
+    background: var(--bg); color: var(--accent);
+    display: grid; place-items: center;
+  }
+  .hub-tile:hover .hub-icon { background: #fff; }
+  .hub-title { font-weight: 650; font-size: 13.5px; margin-bottom: 2px; }
+  .hub-desc { font-size: 12.5px; color: var(--ink-2); }
+
+  /* Drawer */
+  .backdrop {
+    position: fixed; inset: 0; z-index: 40;
+    background: rgba(23, 25, 28, 0.34);
+    opacity: 0; pointer-events: none;
+    transition: opacity 240ms var(--ease);
+  }
+  .backdrop.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 50;
+    width: min(420px, 100vw);
+    background: var(--surface); border-left: 1px solid var(--line);
+    box-shadow: var(--shadow-float);
+    display: flex; flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 300ms var(--ease);
+    pointer-events: none;
+  }
+  .drawer.open { transform: translateX(0); pointer-events: auto; }
+  .drawer-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 22px; border-bottom: 1px solid var(--line);
+  }
+  .drawer-body { padding: 22px; overflow-y: auto; flex: 1; }
+  .drawer-foot {
+    padding: 16px 22px; border-top: 1px solid var(--line);
+    background: var(--surface-2); display: flex; gap: 10px;
+  }
+  .drawer-foot .btn { flex: 1; height: 40px; }
+  .detail-title { margin: 12px 0 6px; font-size: 20px; font-weight: 650; letter-spacing: -0.025em; line-height: 1.2; }
+  .detail-summary { margin: 0 0 20px; color: var(--ink-2); font-size: 14px; line-height: 1.55; }
+  .dl { margin: 0; display: grid; grid-template-columns: 112px 1fr; row-gap: 12px; column-gap: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .dl dt { font-size: 12.5px; color: var(--ink-3); }
+  .dl dd { margin: 0; font-size: 13px; font-weight: 550; word-break: break-word; }
+
+  /* Toast */
+  .toast-region { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 60; pointer-events: none; }
+  .toast {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 14px 11px 16px; border-radius: 10px;
+    background: var(--ink); color: #fff; font-size: 13px; font-weight: 500;
+    box-shadow: var(--shadow-float);
+    pointer-events: auto;
+    transform: translateY(14px) scale(0.96); opacity: 0;
+    transition: transform 240ms var(--ease), opacity 200ms ease;
+    max-width: min(92vw, 440px);
+  }
+  .toast.show { transform: translateY(0) scale(1); opacity: 1; }
+  .toast-undo {
+    padding: 4px 9px; border-radius: 6px;
+    background: rgba(255,255,255,0.14); color: #fff;
+    font-size: 12px; font-weight: 600;
+    transition: background-color 150ms ease;
+  }
+  .toast-undo:hover { background: rgba(255,255,255,0.24); }
+
+  /* Animations */
+  @keyframes viewIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes riseIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes rowFlash { 0% { background: var(--accent-soft); } 100% { background: var(--surface); } }
+  @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
+  .bump { animation: bump 300ms var(--ease); }
+  .stagger { opacity: 0; animation: riseIn 420ms var(--ease) both; animation-delay: var(--d, 0ms); }
+
+  @media (max-width: 960px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .home-grid { grid-template-columns: 1fr; }
+    .people-grid, .hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .req-head { display: none; }
+    .req-row { grid-template-columns: 80px minmax(0, 1fr) auto; gap: 6px 12px; }
+    .req-amt, .req-date { grid-column: 2; font-size: 12px; }
+    .req-row > .tag { grid-column: 3; grid-row: 1; }
+    .req-row > .chev { display: none; }
+  }
+  @media (max-width: 720px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar {
+      position: sticky; top: 0; height: auto; flex-direction: row; align-items: center;
+      padding: 10px 14px; border-right: 0; border-bottom: 1px solid var(--line); gap: 8px;
+    }
+    .brand { padding: 0; margin-right: 6px; }
+    .brand-sub, .nav-label, .user-text { display: none; }
+    .nav-group { flex-direction: row; flex: 1; overflow-x: auto; gap: 2px; }
+    .nav-item { height: 34px; padding: 0 10px; font-size: 12.5px; gap: 6px; }
+    .nav-indicator { height: 34px; }
+    .sidebar-footer { margin: 0; padding: 0; border: 0; }
+    .user-card { padding: 0; }
+    .people-grid, .hub-grid { grid-template-columns: 1fr; }
+    .main { padding: 20px 16px 48px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" aria-label="Primary navigation">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4.8 14.5c4.5-2 9.9-2 14.4 0"/></svg>
+      </div>
+      <div>Meridian<span class="brand-sub">Operations · 180</span></div>
+    </div>
+    <div class="nav-label">Workspace</div>
+    <nav class="nav-group" id="nav">
+      <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
+      <button class="nav-item" data-view="home" aria-current="page">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-item" data-view="approvals">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.8-5"/></svg>
+        <span>Approvals</span>
+        <span class="nav-badge" id="navBadge">3</span>
+      </button>
+      <button class="nav-item" data-view="people">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 19c.8-3.4 3.2-5 6-5s5.2 1.6 6 5M16 11a3 3 0 1 0 0-6M18 14c1.6.5 2.6 1.8 3 4"/></svg>
+        <span>People &amp; Hub</span>
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="avatar" aria-hidden="true">MC</div>
+        <div class="user-text">
+          <div class="user-name">Maya Chen</div>
+          <div class="user-role">Operations Lead · Austin</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <!-- View 1: Home -->
+    <section class="view active" id="view-home" aria-labelledby="homeTitle">
+      <header class="page-head stagger" style="--d:0ms">
+        <div>
+          <div class="eyebrow">Thursday, Oct 15</div>
+          <h1 id="homeTitle">Good morning, Maya</h1>
+        </div>
+        <div class="actions-row">
+          <button class="btn btn-primary" id="actReview">Review Pending</button>
+          <button class="btn" id="actTimeOff">Request Time Off</button>
+          <button class="btn" id="actRoom">Book Meeting Room</button>
+        </div>
+      </header>
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="home-grid">
+        <section class="panel stagger" style="--d:220ms" aria-labelledby="annTitle">
+          <div class="panel-head">
+            <h2 class="panel-title" id="annTitle">Company Announcements</h2>
+            <span class="panel-count">3 UPDATES</span>
+          </div>
+          <ul class="ann-list" id="annList"></ul>
+        </section>
+        <section class="panel stagger" style="--d:280ms" aria-labelledby="schedTitle">
+          <div class="panel-head">
+            <h2 class="panel-title" id="schedTitle">Today's Schedule</h2>
+            <span class="panel-count">4 EVENTS · CT</span>
+          </div>
+          <ol class="sched-list" id="schedList"></ol>
+        </section>
+      </div>
+    </section>
+
+    <!-- View 2: Approvals -->
+    <section class="view" id="view-approvals" aria-labelledby="appTitle">
+      <header class="page-head">
+        <div>
+          <div class="eyebrow">Requests Queue</div>
+          <h1 id="appTitle">Approvals</h1>
+          <p class="subtitle">Review spend, travel, equipment, and policy exceptions across Meridian.</p>
+        </div>
+      </header>
+      <div class="toolbar">
+        <div class="tabs" role="tablist" aria-label="Filter requests" id="reqTabs">
+          <span class="tab-indicator" id="tabIndicator" aria-hidden="true"></span>
+        </div>
+        <div class="search-wrap">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <label for="reqSearch" class="sr-only">Search requests</label>
+          <input id="reqSearch" class="search" type="search" placeholder="Search ID, requester, category, summary…" autocomplete="off">
+        </div>
+      </div>
+      <div class="panel" id="reqPanel">
+        <div class="req-head" aria-hidden="true">
+          <span>ID</span><span>Request</span><span>Amount</span><span>Submitted</span><span>Status</span><span></span>
+        </div>
+        <div id="reqList"></div>
+      </div>
+    </section>
+
+    <!-- View 3: People & Hub -->
+    <section class="view" id="view-people" aria-labelledby="peopleTitle">
+      <header class="page-head">
+        <div>
+          <div class="eyebrow">Directory &amp; Self-Service</div>
+          <h1 id="peopleTitle">People &amp; Hub</h1>
+          <p class="subtitle">Find teammates across time zones or start a common internal request.</p>
+        </div>
+      </header>
+      <div class="pills" role="group" aria-label="Filter by department" id="deptPills"></div>
+      <div class="people-grid" id="peopleGrid"></div>
+      <h2 class="section-label">Self-Service Requests</h2>
+      <div class="hub-grid" id="hubGrid"></div>
+    </section>
+  </main>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerHeading" aria-hidden="true">
+  <div class="drawer-head">
+    <span class="mono" id="drawerHeading" style="font-size:12.5px;font-weight:600;color:var(--ink-2)">Details</span>
+    <button class="btn btn-ghost" id="drawerClose" aria-label="Close details" style="width:32px;height:32px;padding:0">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot" id="drawerFoot"></div>
+</aside>
+
+<div class="toast-region" aria-live="polite" aria-atomic="true">
+  <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button class="toast-undo" id="toastUndo" hidden>Undo</button></div>
+</div>
+
+<script>
+(() => {
+  const announcements = [
+    { title: "Q4 Benefits Open Enrollment", dept: "HR", time: "2h ago", body: "Review medical and dental selections before Friday, Oct 23." },
+    { title: "Austin Office Wi-Fi Maintenance", dept: "IT", time: "Yesterday", body: "Brief 15-minute reset scheduled Saturday at 6:00 AM CT." },
+    { title: "New Client Onboarding Playbook v2", dept: "Ops", time: "Oct 13", body: "Updated checklist and handoff templates now live in Hub." }
+  ];
+
+  const schedule = [
+    { time: "09:30", title: "Ops Daily Standup", meta: "Room B / Zoom" },
+    { time: "11:00", title: "Vendor Budget Review", meta: "Finance" },
+    { time: "14:00", title: "New Hire Orientation", meta: "Floor 3" },
+    { time: "16:15", title: "Weekly Systems Check", meta: "IT Lead" }
+  ];
+
+  const requests = [
+    { id: "REQ-204", requester: "Devon Brooks", category: "Software", amount: "$1,440/yr", date: "Today 09:10", status: "Pending", dueToday: true, summary: "Annual Figma seats for 3 new product designers." },
+    { id: "REQ-203", requester: "Priya Nair", category: "Travel", amount: "$680", date: "Today 08:25", status: "Pending", dueToday: true, summary: "Client site visit flight and hotel in Denver (Oct 21–22)." },
+    { id: "REQ-202", requester: "Samir Patel", category: "Equipment", amount: "$2,150", date: "Yesterday", status: "Pending", dueToday: false, summary: "Replacement workstation laptop for field coordinator." },
+    { id: "REQ-201", requester: "Hannah Ortiz", category: "Time Off", amount: "3 days", date: "Oct 13", status: "Approved", dueToday: false, summary: "PTO request for Nov 4–6; backup coverage confirmed." },
+    { id: "REQ-200", requester: "Lucas Meyer", category: "Vendor", amount: "$4,800", date: "Oct 12", status: "Flagged", dueToday: false, summary: "Unbudgeted courier surcharge; needs finance code before payout." }
+  ];
+
+  const people = [
+    { name: "Devon Brooks", role: "Design Lead", dept: "Design", tz: "CT", status: "Available", email: "devon@meridian.internal", color: "#2b5b6c" },
+    { name: "Priya Nair", role: "Account Director", dept: "Operations", tz: "MT", status: "In Focus", email: "priya@meridian.internal", color: "#0f5f59" },
+    { name: "Samir Patel", role: "Systems Engineer", dept: "Engineering", tz: "ET", status: "Available", email: "samir@meridian.internal", color: "#445175" },
+    { name: "Hannah Ortiz", role: "People Partner", dept: "Operations", tz: "CT", status: "OOO", email: "hannah@meridian.internal", color: "#7c6552" },
+    { name: "Lucas Meyer", role: "FP&A Manager", dept: "Finance", tz: "ET", status: "Available", email: "lucas@meridian.internal", color: "#5e6a46" },
+    { name: "Tessa Kim", role: "Frontend Engineer", dept: "Engineering", tz: "PT", status: "In Focus", email: "tessa@meridian.internal", color: "#6c4f6e" }
+  ];
+
+  const hubTiles = [
+    { title: "Submit IT Ticket", desc: "Hardware, VPN, or access help", msg: "IT ticket draft started — routed to Help Desk.", icon: '<path d="M14.7 6.3a4.5 4.5 0 0 0-5.9 5.9L4 17l3 3 4.8-4.8a4.5 4.5 0 0 0 5.9-5.9l-2.6 2.6-2-2z"/>' },
+    { title: "Expense Reimbursement", desc: "Upload receipts for payroll", msg: "Expense reimbursement form opened for Oct payroll cycle.", icon: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 9h6M9 13h4"/>' },
+    { title: "Reserve Desk / Room", desc: "Austin & Denver offices", msg: "Workspace reservation request opened for Austin & Denver.", icon: '<path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.2"/>' }
+  ];
+
+  const state = { view: "home", reqFilter: "All", query: "", dept: "All", drawer: null, lastFocus: null, flashId: null };
+  const $ = (s, el = document) => el.querySelector(s);
+  const initials = n => n.split(" ").map(p => p[0]).join("").slice(0, 2);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const statusCls = s => ({ Pending: "pending", Approved: "approved", Flagged: "flagged", Available: "available", "In Focus": "focus", OOO: "ooo" }[s] || "");
+  const chevSvg = '<svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink-3)"><path d="m9 6 6 6-6 6"/></svg>';
+
+  // Toast with optional Undo
+  let toastTimer = null, undoHandler = null;
+  function showToast(msg, onUndo) {
+    clearTimeout(toastTimer);
+    undoHandler = onUndo || null;
+    $("#toastMsg").textContent = msg;
+    $("#toastUndo").hidden = !undoHandler;
+    const t = $("#toast");
+    t.classList.remove("show");
+    void t.offsetWidth;
+    t.classList.add("show");
+    toastTimer = setTimeout(() => { t.classList.remove("show"); undoHandler = null; }, onUndo ? 5500 : 3200);
+  }
+  $("#toastUndo").addEventListener("click", () => {
+    if (undoHandler) { const fn = undoHandler; undoHandler = null; clearTimeout(toastTimer); $("#toast").classList.remove("show"); fn(); }
+  });
+
+  // Animated nav indicator
+  function placeNavIndicator() {
+    const active = $(`.nav-item[data-view="${state.view}"]`);
+    const ind = $("#navIndicator");
+    if (!active) return;
+    ind.style.opacity = "1";
+    const mobile = window.matchMedia("(max-width: 720px)").matches;
+    if (mobile) {
+      ind.style.width = `${active.offsetWidth}px`;
+      ind.style.height = `${active.offsetHeight}px`;
+      ind.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`;
+    } else {
+      ind.style.width = "100%";
+      ind.style.height = `${active.offsetHeight}px`;
+      ind.style.transform = `translate(0, ${active.offsetTop}px)`;
+    }
+  }
+
+  function placeTabIndicator() {
+    const active = $(`#reqTabs .tab[aria-selected="true"]`);
+    const ind = $("#tabIndicator");
+    if (!active || !ind) return;
+    ind.style.width = `${active.offsetWidth}px`;
+    ind.style.transform = `translateX(${active.offsetLeft}px)`;
+  }
+
+  function switchView(view, opts = {}) {
+    state.view = view;
+    if (opts.filter) state.reqFilter = opts.filter;
+    document.querySelectorAll(".nav-item").forEach(b => b.setAttribute("aria-current", b.dataset.view === view ? "page" : "false"));
+    document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `view-${view}`));
+    if (view === "approvals") { renderApprovals(); requestAnimationFrame(placeTabIndicator); }
+    requestAnimationFrame(placeNavIndicator);
+  }
+
+  function pendingStats() {
+    const pending = requests.filter(r => r.status === "Pending");
+    const due = pending.filter(r => r.dueToday).length;
+    return { count: pending.length, due };
+  }
+
+  function renderNavBadge(bump = false) {
+    const { count } = pendingStats();
+    const b = $("#navBadge");
+    b.textContent = count;
+    b.classList.toggle("zero", count === 0);
+    if (bump) { b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); }
+  }
+
+  function renderHome(animate = false) {
+    const { count, due } = pendingStats();
+    const dueLabel = count === 0 ? "All caught up" : (due > 0 ? `${due} due today` : "No items due today");
+    const kpis = [
+      { label: "Pending Approvals", val: count, meta: dueLabel, cls: count > 0 ? "warn" : "good" },
+      { label: "Team Availability", val: "84%", meta: "151 of 180 active", pct: 84 },
+      { label: "Open IT Tickets", val: "7", meta: "-3 vs. last week", cls: "good" },
+      { label: "Q4 Goal Progress", val: "68%", meta: "On track", cls: "good", pct: 68 }
+    ];
+    $("#kpiGrid").innerHTML = kpis.map((k, i) => `
+      <div class="kpi ${animate ? "stagger" : ""}" ${animate ? `style="--d:${60 + i * 40}ms"` : ""}>
+        <div class="kpi-label">${esc(k.label)}</div>
+        <div class="kpi-val">${esc(k.val)}</div>
+        <div class="kpi-meta ${k.cls || ""}">${esc(k.meta)}</div>
+        ${k.pct ? `<div class="meter" aria-hidden="true"><span style="width:${k.pct}%"></span></div>` : ""}
+      </div>`).join("");
+
+    $("#annList").innerHTML = announcements.map(a => `
+      <li class="ann-item">
+        <div class="ann-top">
+          <span class="ann-title">${esc(a.title)}</span>
+          <span class="ann-time">${esc(a.time)}</span>
+        </div>
+        <p class="ann-body"><span class="tag" style="margin-right:6px;vertical-align:1px">${esc(a.dept)}</span>${esc(a.body)}</p>
+      </li>`).join("");
+
+    $("#schedList").innerHTML = schedule.map(s => `
+      <li class="sched-item">
+        <span class="sched-time">${esc(s.time)}</span>
+        <span class="sched-node" aria-hidden="true"></span>
+        <div><div class="sched-title">${esc(s.title)}</div><div class="sched-meta">${esc(s.meta)}</div></div>
+      </li>`).join("");
+  }
+
+  function renderApprovals() {
+    const counts = {
+      All: requests.length,
+      Pending: requests.filter(r => r.status === "Pending").length,
+      Approved: requests.filter(r => r.status === "Approved").length,
+      Flagged: requests.filter(r => r.status === "Flagged").length
+    };
+    const tabsEl = $("#reqTabs");
+    tabsEl.querySelectorAll(".tab").forEach(el => el.remove());
+    ["All", "Pending", "Approved", "Flagged"].forEach(tab => {
+      const btn = document.createElement("button");
+      btn.className = "tab";
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", String(state.reqFilter === tab));
+      btn.innerHTML = `${tab}<span class="tab-count">${counts[tab]}</span>`;
+      btn.addEventListener("click", () => { state.reqFilter = tab; renderApprovals(); });
+      tabsEl.appendChild(btn);
+    });
+    requestAnimationFrame(placeTabIndicator);
+
+    const q = state.query.trim().toLowerCase();
+    const rows = requests.filter(r => {
+      if (state.reqFilter !== "All" && r.status !== state.reqFilter) return false;
+      if (!q) return true;
+      return [r.id, r.requester, r.category, r.summary, r.status].join(" ").toLowerCase().includes(q);
+    });
+
+    const listEl = $("#reqList");
+    if (!rows.length) {
+      listEl.innerHTML = `<div class="empty"><p>No matching requests in ${esc(state.reqFilter)}.</p><button class="btn" id="clearFilters">Clear filters</button></div>`;
+      $("#clearFilters").addEventListener("click", () => { state.reqFilter = "All"; state.query = ""; $("#reqSearch").value = ""; renderApprovals(); });
+      return;
+    }
+    listEl.innerHTML = rows.map(r => `
+      <button class="req-row ${state.flashId === r.id ? "flash" : ""}" data-req="${esc(r.id)}">
+        <span class="req-id">${esc(r.id)}</span>
+        <div style="min-width:0">
+          <div class="req-who"><span>${esc(r.requester)}</span><span class="tag">${esc(r.category)}</span></div>
+          <div class="req-sum">${esc(r.summary)}</div>
+        </div>
+        <span class="req-amt">${esc(r.amount)}</span>
+        <span class="req-date">${esc(r.date)}</span>
+        <span class="tag ${statusCls(r.status)}"><span class="dot"></span>${esc(r.status)}</span>
+        ${chevSvg}
+      </button>`).join("");
+    state.flashId = null;
+    listEl.querySelectorAll(".req-row").forEach(btn => btn.addEventListener("click", () => openRequest(btn.dataset.req)));
+  }
+
+  function renderPeople() {
+    const depts = ["All", "Operations", "Engineering", "Design", "Finance"];
+    $("#deptPills").innerHTML = depts.map(d => `<button class="pill" aria-pressed="${state.dept === d}" data-dept="${d}">${d}</button>`).join("");
+    $("#deptPills").querySelectorAll(".pill").forEach(p => p.addEventListener("click", () => { state.dept = p.dataset.dept; renderPeople(); }));
+
+    const list = people.filter(p => state.dept === "All" || p.dept === state.dept);
+    $("#peopleGrid").innerHTML = list.map(p => `
+      <button class="person-card" data-email="${esc(p.email)}">
+        <div class="person-top">
+          <div class="avatar" style="background:${p.color}" aria-hidden="true">${initials(p.name)}</div>
+          <div style="min-width:0">
+            <div class="person-name">${esc(p.name)}</div>
+            <div class="person-role">${esc(p.role)}</div>
+          </div>
+        </div>
+        <div class="person-foot">
+          <span>${esc(p.dept)} · <span class="mono">${esc(p.tz)}</span></span>
+          <span class="tag ${statusCls(p.status)}"><span class="dot"></span>${esc(p.status)}</span>
+        </div>
+      </button>`).join("");
+    $("#peopleGrid").querySelectorAll(".person-card").forEach(c => c.addEventListener("click", () => openPerson(c.dataset.email)));
+
+    $("#hubGrid").innerHTML = hubTiles.map((h, i) => `
+      <button class="hub-tile" data-hub="${i}">
+        <span class="hub-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${h.icon}</svg></span>
+        <span><span class="hub-title" style="display:block">${esc(h.title)}</span><span class="hub-desc">${esc(h.desc)}</span></span>
+      </button>`).join("");
+    $("#hubGrid").querySelectorAll(".hub-tile").forEach(t => t.addEventListener("click", () => showToast(hubTiles[Number(t.dataset.hub)].msg)));
+  }
+
+  // Shared slide-over drawer
+  function openDrawer(heading, bodyHtml, footHtml) {
+    state.lastFocus = document.activeElement;
+    $("#drawerHeading").textContent = heading;
+    $("#drawerBody").innerHTML = bodyHtml;
+    $("#drawerFoot").innerHTML = footHtml;
+    $("#backdrop").classList.add("open");
+    const d = $("#drawer");
+    d.classList.add("open");
+    d.setAttribute("aria-hidden", "false");
+    setTimeout(() => $("#drawerClose").focus(), 40);
+  }
+  function closeDrawer() {
+    if (!$("#drawer").classList.contains("open")) return;
+    $("#backdrop").classList.remove("open");
+    const d = $("#drawer");
+    d.classList.remove("open");
+    d.setAttribute("aria-hidden", "true");
+    state.drawer = null;
+    if (state.lastFocus && typeof state.lastFocus.focus === "function") state.lastFocus.focus();
+  }
+
+  function updateRequestStatus(id, nextStatus, fromUndo = false) {
+    const req = requests.find(r => r.id === id);
+    if (!req || req.status === nextStatus) return;
+    const prevStatus = req.status;
+    req.status = nextStatus;
+    state.flashId = id;
+    renderNavBadge(true);
+    renderHome(false);
+    renderApprovals();
+    if (state.drawer && state.drawer.type === "req" && state.drawer.id === id) renderRequestDrawer(req);
+    if (!fromUndo) {
+      showToast(`${req.id} marked ${nextStatus}.`, () => updateRequestStatus(id, prevStatus, true));
+    } else {
+      showToast(`Reverted ${req.id} to ${nextStatus}.`);
+    }
+  }
+
+  function renderRequestDrawer(req) {
+    state.drawer = { type: "req", id: req.id };
+    openDrawer(
+      req.id,
+      `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="tag ${statusCls(req.status)}"><span class="dot"></span>${esc(req.status)}</span>
+        <span class="tag">${esc(req.category)}</span>
+      </div>
+      <h2 class="detail-title">${esc(req.requester)}</h2>
+      <p class="detail-summary">${esc(req.summary)}</p>
+      <dl class="dl">
+        <dt>Request ID</dt><dd class="mono">${esc(req.id)}</dd>
+        <dt>Amount / Scope</dt><dd class="mono">${esc(req.amount)}</dd>
+        <dt>Submitted</dt><dd class="mono">${esc(req.date)}</dd>
+        <dt>Requester</dt><dd>${esc(req.requester)}</dd>
+        <dt>Priority</dt><dd>${req.dueToday && req.status === "Pending" ? "Due today" : "Standard queue"}</dd>
+      </dl>`,
+      `<button class="btn btn-flag" id="dFlag" ${req.status === "Flagged" ? "disabled style='opacity:.55;cursor:default'" : ""}>Flag for Review</button>
+       <button class="btn btn-primary" id="dApprove" ${req.status === "Approved" ? "disabled style='opacity:.55;cursor:default'" : ""}>Approve</button>`
+    );
+    $("#dApprove").addEventListener("click", () => updateRequestStatus(req.id, "Approved"));
+    $("#dFlag").addEventListener("click", () => updateRequestStatus(req.id, "Flagged"));
+  }
+  const openRequest = id => { const r = requests.find(x => x.id === id); if (r) renderRequestDrawer(r); };
+
+  function openPerson(email) {
+    const p = people.find(x => x.email === email);
+    if (!p) return;
+    state.drawer = { type: "person", email };
+    openDrawer(
+      "TEAM MEMBER",
+      `<div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">
+        <div class="avatar lg" style="background:${p.color}" aria-hidden="true">${initials(p.name)}</div>
+        <div>
+          <h2 class="detail-title" style="margin:0">${esc(p.name)}</h2>
+          <div style="color:var(--ink-2);font-size:13.5px">${esc(p.role)}</div>
+        </div>
+      </div>
+      <div style="margin-bottom:18px"><span class="tag ${statusCls(p.status)}"><span class="dot"></span>${esc(p.status)}</span></div>
+      <dl class="dl">
+        <dt>Department</dt><dd>${esc(p.dept)}</dd>
+        <dt>Time Zone</dt><dd class="mono">${esc(p.tz)}</dd>
+        <dt>Email</dt><dd class="mono">${esc(p.email)}</dd>
+        <dt>Company</dt><dd>Meridian Operations</dd>
+      </dl>`,
+      `<button class="btn btn-primary" id="dPing">Send Quick Ping</button>`
+    );
+    $("#dPing").addEventListener("click", () => { closeDrawer(); showToast(`Quick ping sent to ${p.name}.`); });
+  }
+
+  // Bind shell events
+  document.querySelectorAll(".nav-item").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
+  $("#actReview").addEventListener("click", () => switchView("approvals", { filter: "Pending" }));
+  $("#actTimeOff").addEventListener("click", () => showToast("Time off request sent to Maya's queue draft."));
+  $("#actRoom").addEventListener("click", () => showToast("Meeting room booking opened for Austin office."));
+  $("#reqSearch").addEventListener("input", e => { state.query = e.target.value; renderApprovals(); });
+  $("#drawerClose").addEventListener("click", closeDrawer);
+  $("#backdrop").addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+  window.addEventListener("resize", () => { placeNavIndicator(); if (state.view === "approvals") placeTabIndicator(); });
+
+  // Init
+  renderHome(true);
+  renderApprovals();
+  renderPeople();
+  renderNavBadge(false);
+  requestAnimationFrame(placeNavIndicator);
+})();
+</script>
+</body>
+</html>

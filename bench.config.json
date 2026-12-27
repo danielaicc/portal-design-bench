@@ -10,7 +10,10 @@
     { "id": "opus", "match": "opus", "shape": "square" },
     { "id": "fable", "match": "fable", "shape": "circle" },
     { "id": "sonnet", "match": "sonnet", "shape": "diamond" },
-    { "id": "astra", "match": "astra", "shape": "triangle" }
+    { "id": "astra", "match": "astra", "shape": "triangle" },
+    { "id": "neon", "match": "neon", "shape": "cross" },
+    { "id": "helium", "match": "helium", "shape": "down" },
+    { "id": "carbon", "match": "carbon", "shape": "frame" }
   ],
   "efforts": ["low", "light", "medium", "high", "xhigh", "max"],
   "reviewsNeedApproval": false,

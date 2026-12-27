@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meridian — Operations Portal</title>
+<style>
+  :root {
+    --bg: #f6f5f2;
+    --surface: #ffffff;
+    --surface-muted: #f0eee9;
+    --border: #e5e1d8;
+    --border-strong: #d4cfc4;
+    --ink: #18181b;
+    --ink-2: #52525b;
+    --ink-3: #71717a;
+    --accent: #0f5e59;
+    --accent-hover: #0b4a46;
+    --accent-soft: #e6f2f0;
+    --pending-bg: #fef3c7;
+    --pending-ink: #92400e;
+    --pending-dot: #d97706;
+    --approved-bg: #dcfce7;
+    --approved-ink: #166534;
+    --approved-dot: #16a34a;
+    --flagged-bg: #ffe4e6;
+    --flagged-ink: #9f1239;
+    --flagged-dot: #e11d48;
+    --focus-bg: #e0f2fe;
+    --focus-ink: #075985;
+    --ooo-bg: #f1f5f9;
+    --ooo-ink: #475569;
+    --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04);
+    --shadow-md: 0 6px 20px rgba(24, 24, 27, 0.07);
+    --shadow-lg: 0 18px 48px rgba(24, 24, 27, 0.14);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input {
+    font: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .app {
+    display: grid;
+    grid-template-columns: 244px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+
+  /* Sidebar Shell */
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    z-index: 20;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 8px;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-size: 16px;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+  }
+
+  .brand-sub {
+    display: block;
+    font-size: 11px;
+    color: var(--ink-3);
+    font-weight: 450;
+    margin-top: -1px;
+  }
+
+  .nav {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .nav-indicator {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 38px;
+    background: var(--accent-soft);
+    border-radius: var(--radius-sm);
+    transition: transform 280ms var(--ease), width 280ms var(--ease), opacity 200ms var(--ease);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .nav-btn {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 38px;
+    padding: 0 10px;
+    border: 0;
+    background: transparent;
+    border-radius: var(--radius-sm);
+    color: var(--ink-2);
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: color 180ms var(--ease), transform 120ms var(--ease);
+  }
+
+  .nav-btn:hover { color: var(--ink); }
+  .nav-btn:active { transform: scale(0.985); }
+  .nav-btn.active { color: var(--accent); font-weight: 600; }
+
+  .nav-badge {
+    margin-left: auto;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--pending-bg);
+    color: var(--pending-ink);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 650;
+    display: inline-grid;
+    place-items: center;
+    font-variant-numeric: tabular-nums;
+    transition: background 200ms var(--ease), color 200ms var(--ease);
+  }
+
+  .nav-badge.zero {
+    background: var(--surface-muted);
+    color: var(--ink-3);
+  }
+
+  .sidebar-foot {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .office-pill {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+
+  .office-pill strong {
+    display: block;
+    color: var(--ink);
+    font-size: 12px;
+    margin-bottom: 2px;
+  }
+
+  .user-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 650;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    letter-spacing: 0.02em;
+  }
+
+  .user-meta { min-width: 0; }
+  .user-name { font-weight: 600; font-size: 13px; color: var(--ink); }
+  .user-role { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Main Content */
+  .main {
+    padding: 34px 40px 56px;
+    max-width: 1140px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .view {
+    display: none;
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .view.active {
+    display: block;
+    animation: viewIn 300ms var(--ease) forwards;
+  }
+
+  @keyframes viewIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulseBump {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.12); }
+    100% { transform: scale(1); }
+  }
+
+  .bump { animation: pulseBump 320ms var(--ease); }
+
+  .stagger {
+    opacity: 0;
+    animation: riseIn 420ms var(--ease) forwards;
+    animation-delay: calc(var(--i, 0) * 55ms);
+  }
+
+  .page-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+
+  h1 {
+    font-size: 26px;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  .subhead {
+    color: var(--ink-2);
+    font-size: 13.5px;
+    margin-top: 4px;
+  }
+
+  /* Quick Actions */
+  .actions-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 550;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: transform 140ms var(--ease), background 160ms var(--ease), border-color 160ms var(--ease);
+  }
+
+  .btn:hover { background: var(--surface-muted); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0) scale(0.98); }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+  .btn-approve {
+    background: #166534;
+    border-color: #166534;
+    color: #fff;
+  }
+  .btn-approve:hover { background: #14532d; }
+
+  .btn-flag {
+    background: var(--surface);
+    border-color: #fecdd3;
+    color: var(--flagged-ink);
+  }
+  .btn-flag:hover { background: var(--flagged-bg); border-color: #fda4af; }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 18px 16px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease);
+  }
+
+  .kpi-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+  }
+
+  .kpi-card.clickable { cursor: pointer; }
+
+  .kpi-label {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .kpi-val {
+    font-family: var(--mono);
+    font-size: 30px;
+    font-weight: 650;
+    letter-spacing: -0.04em;
+    margin: 8px 0 4px;
+    font-variant-numeric: tabular-nums;
+    display: inline-block;
+  }
+
+  .kpi-note {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+
+  .kpi-note.accent { color: var(--accent); font-weight: 550; }
+  .kpi-note.warn { color: var(--pending-ink); font-weight: 550; }
+
+  .progress-track {
+    height: 5px;
+    background: var(--surface-muted);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 68%;
+    background: var(--accent);
+    border-radius: 999px;
+    transform-origin: left;
+    animation: fillGrow 700ms var(--ease) 180ms both;
+  }
+
+  @keyframes fillGrow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  /* Two-column Dashboard Grid */
+  .home-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+
+  .card-meta {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+
+  .announcement-item {
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--border);
+    transition: background 150ms var(--ease);
+  }
+
+  .announcement-item:last-child { border-bottom: 0; }
+  .announcement-item:hover { background: #faf9f6; }
+
+  .ann-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .ann-title { font-weight: 600; font-size: 13.5px; }
+  .ann-time { margin-left: auto; font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
+  .ann-body { font-size: 13px; color: var(--ink-2); }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--surface-muted);
+    color: var(--ink-2);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  .schedule-item {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    align-items: start;
+  }
+
+  .schedule-item:last-child { border-bottom: 0; }
+  .sched-time {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent);
+    padding-top: 1px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sched-title { font-weight: 600; font-size: 13.5px; }
+  .sched-loc { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+
+  /* Controls Bar (Approvals & People) */
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .tabs {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--surface-muted);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 12.5px;
+    font-weight: 550;
+    cursor: pointer;
+    transition: background 180ms var(--ease), color 180ms var(--ease), box-shadow 180ms var(--ease);
+  }
+
+  .tab:hover { color: var(--ink); }
+  .tab.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .tab-count {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tab.active .tab-count { color: var(--accent); font-weight: 650; }
+
+  .search-wrap {
+    position: relative;
+    min-width: 260px;
+    flex: 0 1 320px;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-3);
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    height: 36px;
+    padding: 0 12px 0 34px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-size: 13px;
+    transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease);
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(15, 94, 89, 0.12);
+  }
+
+  /* Requests Table */
+  .table-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 680px;
+  }
+
+  th {
+    text-align: left;
+    padding: 11px 16px;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-3);
+    background: #faf9f6;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+    font-size: 13.5px;
+  }
+
+  tr.req-row {
+    cursor: pointer;
+    transition: background 160ms var(--ease), opacity 220ms var(--ease);
+  }
+
+  tr.req-row:last-child td { border-bottom: 0; }
+  tr.req-row:hover { background: #faf9f6; }
+
+  @keyframes rowFlash {
+    0% { background: var(--accent-soft); }
+    100% { background: transparent; }
+  }
+
+  tr.req-row.flash { animation: rowFlash 900ms var(--ease); }
+
+  .mono-id {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .req-summary {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-top: 2px;
+    max-width: 300px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background 200ms var(--ease), color 200ms var(--ease);
+  }
+
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .status-Pending, .status-Available { background: var(--pending-bg); color: var(--pending-ink); }
+  .status-Pending .status-dot { background: var(--pending-dot); }
+  .status-Approved { background: var(--approved-bg); color: var(--approved-ink); }
+  .status-Approved .status-dot { background: var(--approved-dot); }
+  .status-Flagged { background: var(--flagged-bg); color: var(--flagged-ink); }
+  .status-Flagged .status-dot { background: var(--flagged-dot); }
+  .status-Available { background: var(--approved-bg); color: var(--approved-ink); }
+  .status-Available .status-dot { background: var(--approved-dot); }
+  .status-InFocus { background: var(--focus-bg); color: var(--focus-ink); }
+  .status-InFocus .status-dot { background: #0284c7; }
+  .status-OOO { background: var(--ooo-bg); color: var(--ooo-ink); }
+  .status-OOO .status-dot { background: #64748b; }
+
+  .empty-state {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--ink-3);
+    font-size: 13.5px;
+  }
+
+  /* People & Self-Service */
+  .people-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .person-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: transform 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease);
+  }
+
+  .person-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+  }
+
+  .person-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .avatar-soft {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--surface-muted);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 650;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .person-name { font-weight: 650; font-size: 14px; }
+  .person-role { font-size: 12.5px; color: var(--ink-2); }
+
+  .person-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    margin-bottom: 12px;
+  }
+
+  .service-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .service-tile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    transition: transform 180ms var(--ease), border-color 180ms var(--ease), background 160ms var(--ease);
+  }
+
+  .service-tile:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    background: #fcfdfd;
+  }
+
+  .service-tile strong { display: block; font-size: 13.5px; margin-bottom: 2px; }
+  .service-tile span { font-size: 12.5px; color: var(--ink-3); }
+  .service-arrow { color: var(--accent); flex-shrink: 0; }
+
+  /* Slide-over Drawer */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(24, 24, 27, 0.34);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 240ms var(--ease);
+    z-index: 40;
+  }
+
+  .backdrop.open { opacity: 1; pointer-events: auto; }
+
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: min(420px, 100vw);
+    height: 100vh;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+    transform: translateX(100%);
+    transition: transform 280ms var(--ease);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .drawer.open { transform: translateX(0); }
+
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .drawer-body {
+    padding: 22px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .drawer-foot {
+    padding: 16px 22px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    background: #faf9f6;
+  }
+
+  .drawer-foot .btn { flex: 1; justify-content: center; }
+
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ink-2);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .icon-btn:hover { background: var(--surface-muted); color: var(--ink); }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 14px;
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+
+  .detail-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-3);
+    margin-bottom: 2px;
+  }
+
+  .detail-value { font-size: 13.5px; font-weight: 550; }
+  .detail-copy { font-size: 14px; color: var(--ink-2); line-height: 1.55; }
+
+  /* Toast */
+  .toast-region {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    z-index: 60;
+    pointer-events: none;
+  }
+
+  .toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 260px;
+    max-width: 400px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: #18181b;
+    color: #fff;
+    font-size: 13px;
+    box-shadow: var(--shadow-lg);
+    transform: translateY(16px);
+    opacity: 0;
+    transition: transform 240ms var(--ease), opacity 220ms var(--ease);
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  .toast-undo {
+    margin-left: auto;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: transparent;
+    color: #99f6e4;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .toast-undo:hover { background: rgba(255, 255, 255, 0.12); }
+
+  /* Responsive */
+  @media (max-width: 960px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .home-grid { grid-template-columns: 1fr; }
+    .people-grid, .service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .main { padding: 26px 24px 48px; }
+  }
+
+  @media (max-width: 720px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar {
+      position: sticky;
+      height: auto;
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      flex-direction: row;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .nav { flex-direction: row; width: 100%; order: 3; }
+    .nav-btn { flex: 1; justify-content: center; font-size: 13px; padding: 0 8px; }
+    .nav-indicator { height: 38px; width: 0; }
+    .sidebar-foot { margin-top: 0; margin-left: auto; flex-direction: row; }
+    .office-pill, .user-meta { display: none; }
+    .user-badge { padding: 4px; border: 0; }
+    .people-grid, .service-grid, .kpi-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" aria-label="Primary navigation">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2.5 12.5V3.5L8 9L13.5 3.5V12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <span class="brand-name">Meridian</span>
+        <span class="brand-sub">Operations Portal</span>
+      </div>
+    </div>
+
+    <nav class="nav" id="primaryNav" aria-label="Portal views">
+      <div class="nav-indicator" id="navIndicator" aria-hidden="true"></div>
+      <button class="nav-btn active" data-view="home" type="button">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 6.8L8 2.5L13.5 6.8V13A1 1 0 0 1 12.5 14H3.5A1 1 0 0 1 2.5 13V6.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-btn" data-view="approvals" type="button">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 8.1L7.3 9.9L10.7 6.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Approvals</span>
+        <span class="nav-badge" id="navPendingBadge">3</span>
+      </button>
+      <button class="nav-btn" data-view="people" type="button">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="6.2" cy="5.5" r="2.3" stroke="currentColor" stroke-width="1.5"/><path d="M2 13C2 10.7 3.9 9.2 6.2 9.2C8.5 9.2 10.4 10.7 10.4 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M11 4.2A2 2 0 0 1 11 8M12 9.6C13.3 10.1 14 11.3 14 12.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <span>People &amp; Hub</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="office-pill">
+        <strong>Austin HQ</strong>
+        180 team members · CT
+      </div>
+      <div class="user-badge">
+        <div class="avatar" aria-hidden="true">MC</div>
+        <div class="user-meta">
+          <div class="user-name">Maya Chen</div>
+          <div class="user-role">Operations Lead</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- View 1: Home -->
+    <section class="view active" id="view-home" aria-labelledby="homeHeading">
+      <header class="page-head stagger" style="--i:0">
+        <div>
+          <div class="eyebrow">Thursday, Oct 15</div>
+          <h1 id="homeHeading">Good morning, Maya</h1>
+          <p class="subhead">Here is the operational pulse across Meridian today.</p>
+        </div>
+        <div class="actions-row">
+          <button class="btn btn-primary" type="button" id="qaReview">Review Pending</button>
+          <button class="btn" type="button" data-toast="Time off request draft opened for HR review.">Request Time Off</button>
+          <button class="btn" type="button" data-toast="Meeting room booking confirmed in Austin HQ.">Book Meeting Room</button>
+        </div>
+      </header>
+
+      <div class="kpi-grid">
+        <article class="kpi-card clickable stagger" style="--i:1" id="kpiPendingCard" tabindex="0" role="button" aria-label="Open pending approvals">
+          <div class="kpi-label"><span>Pending Approvals</span></div>
+          <div class="kpi-val" id="kpiPendingVal">3</div>
+          <div class="kpi-note warn" id="kpiPendingNote">2 due today</div>
+        </article>
+        <article class="kpi-card stagger" style="--i:2">
+          <div class="kpi-label"><span>Team Availability</span></div>
+          <div class="kpi-val">84%</div>
+          <div class="kpi-note">151 of 180 active</div>
+        </article>
+        <article class="kpi-card stagger" style="--i:3">
+          <div class="kpi-label"><span>Open IT Tickets</span></div>
+          <div class="kpi-val">7</div>
+          <div class="kpi-note accent">-3 vs. last week</div>
+        </article>
+        <article class="kpi-card stagger" style="--i:4">
+          <div class="kpi-label"><span>Q4 Goal Progress</span></div>
+          <div class="kpi-val">68%</div>
+          <div class="kpi-note accent">On track</div>
+          <div class="progress-track" aria-hidden="true"><div class="progress-fill"></div></div>
+        </article>
+      </div>
+
+      <div class="home-grid">
+        <section class="card stagger" style="--i:5" aria-labelledby="annTitle">
+          <div class="card-head">
+            <h2 class="card-title" id="annTitle">Company Announcements</h2>
+            <span class="card-meta">3 updates</span>
+          </div>
+          <div id="announcementsList"></div>
+        </section>
+
+        <section class="card stagger" style="--i:6" aria-labelledby="schedTitle">
+          <div class="card-head">
+            <h2 class="card-title" id="schedTitle">Today's Schedule</h2>
+            <span class="card-meta">Oct 15 · CT</span>
+          </div>
+          <div id="scheduleList"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- View 2: Approvals -->
+    <section class="view" id="view-approvals" aria-labelledby="approvalsHeading">
+      <header class="page-head">
+        <div>
+          <div class="eyebrow">Requests Queue</div>
+          <h1 id="approvalsHeading">Approvals</h1>
+          <p class="subhead">Review budget, travel, equipment, and policy requests.</p>
+        </div>
+      </header>
+
+      <div class="controls">
+        <div class="tabs" id="approvalTabs" role="tablist" aria-label="Filter requests by status"></div>
+        <div class="search-wrap">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <input class="search-input" id="reqSearch" type="search" placeholder="Search ID, requester, category..." aria-label="Search requests">
+        </div>
+      </div>
+
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Request</th>
+              <th>Requester</th>
+              <th>Category</th>
+              <th>Amount</th>
+              <th>Submitted</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="requestsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- View 3: People & Hub -->
+    <section class="view" id="view-people" aria-labelledby="peopleHeading">
+      <header class="page-head">
+        <div>
+          <div class="eyebrow">Directory &amp; Self-Service</div>
+          <h1 id="peopleHeading">People &amp; Hub</h1>
+          <p class="subhead">Connect with teammates across time zones or launch internal requests.</p>
+        </div>
+      </header>
+
+      <div class="controls">
+        <div class="tabs" id="deptFilters" role="tablist" aria-label="Filter team by department"></div>
+      </div>
+
+      <div class="people-grid" id="peopleGrid"></div>
+
+      <h2 class="section-title">Self-Service Requests</h2>
+      <div class="service-grid" id="serviceGrid"></div>
+    </section>
+  </main>
+</div>
+
+<!-- Shared Slide-Over Drawer -->
+<div class="backdrop" id="backdrop" aria-hidden="true"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+  <div class="drawer-head">
+    <h2 class="card-title" id="drawerTitle">Details</h2>
+    <button class="icon-btn" id="drawerClose" type="button" aria-label="Close panel">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot" id="drawerFoot"></div>
+</aside>
+
+<div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+(() => {
+  const announcements = [
+    { title: "Q4 Benefits Open Enrollment", dept: "HR", time: "2h ago", body: "Review medical and dental selections before Friday, Oct 23." },
+    { title: "Austin Office Wi-Fi Maintenance", dept: "IT", time: "Yesterday", body: "Brief 15-minute reset scheduled Saturday at 6:00 AM CT." },
+    { title: "New Client Onboarding Playbook v2", dept: "Ops", time: "Oct 13", body: "Updated checklist and handoff templates now live in Hub." }
+  ];
+
+  const schedule = [
+    { time: "09:30", title: "Ops Daily Standup", loc: "Room B / Zoom" },
+    { time: "11:00", title: "Vendor Budget Review", loc: "Finance" },
+    { time: "14:00", title: "New Hire Orientation", loc: "Floor 3" },
+    { time: "16:15", title: "Weekly Systems Check", loc: "IT Lead" }
+  ];
+
+  const requests = [
+    { id: "REQ-204", requester: "Devon Brooks", category: "Software", amount: "$1,440/yr", submitted: "Today 09:10", status: "Pending", summary: "Annual Figma seats for 3 new product designers." },
+    { id: "REQ-203", requester: "Priya Nair", category: "Travel", amount: "$680", submitted: "Today 08:25", status: "Pending", summary: "Client site visit flight and hotel in Denver (Oct 21–22)." },
+    { id: "REQ-202", requester: "Samir Patel", category: "Equipment", amount: "$2,150", submitted: "Yesterday", status: "Pending", summary: "Replacement workstation laptop for field coordinator." },
+    { id: "REQ-201", requester: "Hannah Ortiz", category: "Time Off", amount: "3 days", submitted: "Oct 13", status: "Approved", summary: "PTO request for Nov 4–6; backup coverage confirmed." },
+    { id: "REQ-200", requester: "Lucas Meyer", category: "Vendor", amount: "$4,800", submitted: "Oct 12", status: "Flagged", summary: "Unbudgeted courier surcharge; needs finance code before payout." }
+  ];
+
+  const people = [
+    { name: "Devon Brooks", role: "Design Lead", dept: "Design", tz: "CT", status: "Available", email: "devon@meridian.internal" },
+    { name: "Priya Nair", role: "Account Director", dept: "Operations", tz: "MT", status: "In Focus", email: "priya@meridian.internal" },
+    { name: "Samir Patel", role: "Systems Engineer", dept: "Engineering", tz: "ET", status: "Available", email: "samir@meridian.internal" },
+    { name: "Hannah Ortiz", role: "People Partner", dept: "Operations", tz: "CT", status: "OOO", email: "hannah@meridian.internal" },
+    { name: "Lucas Meyer", role: "FP&A Manager", dept: "Finance", tz: "ET", status: "Available", email: "lucas@meridian.internal" },
+    { name: "Tessa Kim", role: "Frontend Engineer", dept: "Engineering", tz: "PT", status: "In Focus", email: "tessa@meridian.internal" }
+  ];
+
+  const services = [
+    { title: "Submit IT Ticket", desc: "Hardware, VPN, or access help", msg: "IT ticket form queued — average response time is 2h." },
+    { title: "Expense Reimbursement", desc: "Upload receipts for payroll", msg: "Expense submission started for the Oct 30 payroll run." },
+    { title: "Reserve Desk / Room", desc: "Austin & Denver offices", msg: "Workspace reservation portal opened for Austin & Denver." }
+  ];
+
+  const state = {
+    view: "home",
+    reqFilter: "All",
+    reqQuery: "",
+    dept: "All",
+    flashedId: null,
+    lastFocused: null,
+    toastTimer: null
+  };
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const initials = name => name.split(" ").map(n => n[0]).join("");
+  const statusClass = s => `status-${s.replace(/\s+/g, "")}`;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const arrowSvg = `<svg class="service-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8H12.5M9 4.5L12.5 8L9 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+  function positionNavIndicator() {
+    const nav = $("#primaryNav");
+    const active = nav.querySelector(".nav-btn.active");
+    const ind = $("#navIndicator");
+    if (!active) return;
+    if (window.innerWidth <= 720) {
+      ind.style.width = `${active.offsetWidth}px`;
+      ind.style.transform = `translate(${active.offsetLeft}px, 0)`;
+    } else {
+      ind.style.width = "";
+      ind.style.transform = `translate(0, ${active.offsetTop}px)`;
+    }
+  }
+
+  function switchView(view, opts = {}) {
+    state.view = view;
+    document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.view === view));
+    document.querySelectorAll(".view").forEach(sec => sec.classList.toggle("active", sec.id === `view-${view}`));
+    positionNavIndicator();
+    if (opts.reqFilter) {
+      state.reqFilter = opts.reqFilter;
+      renderApprovals();
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function bumpEl(el) {
+    el.classList.remove("bump");
+    void el.offsetWidth;
+    el.classList.add("bump");
+  }
+
+  function syncPendingCounts(animate = false) {
+    const pending = requests.filter(r => r.status === "Pending").length;
+    const badge = $("#navPendingBadge");
+    const kpiVal = $("#kpiPendingVal");
+    const kpiNote = $("#kpiPendingNote");
+    badge.textContent = pending;
+    badge.classList.toggle("zero", pending === 0);
+    kpiVal.textContent = pending;
+    kpiNote.textContent = pending === 3 ? "2 due today" : pending === 0 ? "All caught up" : `${pending} awaiting action`;
+    kpiNote.className = `kpi-note ${pending === 0 ? "accent" : "warn"}`;
+    if (animate) { bumpEl(badge); bumpEl(kpiVal); }
+  }
+
+  function showToast(message, undoFn) {
+    const region = $("#toastRegion");
+    clearTimeout(state.toastTimer);
+    region.innerHTML = `<div class="toast" role="status"><span>${esc(message)}</span>${undoFn ? `<button class="toast-undo" type="button">Undo</button>` : ""}</div>`;
+    const toast = region.firstElementChild;
+    requestAnimationFrame(() => toast.classList.add("show"));
+    if (undoFn) {
+      toast.querySelector(".toast-undo").addEventListener("click", () => {
+        undoFn();
+        toast.classList.remove("show");
+        setTimeout(() => { if (region.contains(toast)) region.innerHTML = ""; }, 240);
+      });
+    }
+    state.toastTimer = setTimeout(() => {
+      toast.classList.remove("show");
+      setTimeout(() => { if (region.contains(toast)) region.innerHTML = ""; }, 240);
+    }, undoFn ? 4800 : 3000);
+  }
+
+  function renderHome() {
+    $("#announcementsList").innerHTML = announcements.map(a => `
+      <article class="announcement-item">
+        <div class="ann-top">
+          <span class="tag">${esc(a.dept)}</span>
+          <span class="ann-title">${esc(a.title)}</span>
+          <span class="ann-time">${esc(a.time)}</span>
+        </div>
+        <p class="ann-body">${esc(a.body)}</p>
+      </article>`).join("");
+
+    $("#scheduleList").innerHTML = schedule.map(s => `
+      <div class="schedule-item">
+        <div class="sched-time">${esc(s.time)}</div>
+        <div>
+          <div class="sched-title">${esc(s.title)}</div>
+          <div class="sched-loc">${esc(s.loc)}</div>
+        </div>
+      </div>`).join("");
+  }
+
+  function renderApprovals() {
+    const statuses = ["All", "Pending", "Approved", "Flagged"];
+    $("#approvalTabs").innerHTML = statuses.map(st => {
+      const count = st === "All" ? requests.length : requests.filter(r => r.status === st).length;
+      return `<button class="tab ${state.reqFilter === st ? "active" : ""}" type="button" role="tab" aria-selected="${state.reqFilter === st}" data-status="${st}">${st} <span class="tab-count">${count}</span></button>`;
+    }).join("");
+
+    const q = state.reqQuery.trim().toLowerCase();
+    const list = requests.filter(r => {
+      const matchStatus = state.reqFilter === "All" || r.status === state.reqFilter;
+      const matchQuery = !q || [r.id, r.requester, r.category, r.summary].some(v => v.toLowerCase().includes(q));
+      return matchStatus && matchQuery;
+    });
+
+    $("#requestsBody").innerHTML = list.length ? list.map(r => `
+      <tr class="req-row ${state.flashedId === r.id ? "flash" : ""}" data-id="${r.id}" tabindex="0">
+        <td><span class="mono-id">${esc(r.id)}</span><span class="req-summary">${esc(r.summary)}</span></td>
+        <td>${esc(r.requester)}</td>
+        <td><span class="tag">${esc(r.category)}</span></td>
+        <td class="mono-id">${esc(r.amount)}</td>
+        <td style="color:var(--ink-3);font-family:var(--mono);font-size:12px;">${esc(r.submitted)}</td>
+        <td><span class="status-pill ${statusClass(r.status)}"><span class="status-dot"></span>${esc(r.status)}</span></td>
+      </tr>`).join("") : `<tr><td colspan="6" class="empty-state">No requests match your current filter.</td></tr>`;
+
+    state.flashedId = null;
+  }
+
+  function renderPeople() {
+    const depts = ["All", "Operations", "Engineering", "Design", "Finance"];
+    $("#deptFilters").innerHTML = depts.map(d =>
+      `<button class="tab ${state.dept === d ? "active" : ""}" type="button" role="tab" aria-selected="${state.dept === d}" data-dept="${d}">${d}</button>`
+    ).join("");
+
+    const list = people.filter(p => state.dept === "All" || p.dept === state.dept);
+    $("#peopleGrid").innerHTML = list.map(p => `
+      <button class="person-card" type="button" data-email="${esc(p.email)}">
+        <div class="person-top">
+          <div class="avatar-soft" aria-hidden="true">${initials(p.name)}</div>
+          <div>
+            <div class="person-name">${esc(p.name)}</div>
+            <div class="person-role">${esc(p.role)}</div>
+          </div>
+        </div>
+        <div class="person-foot">
+          <span>${esc(p.dept)} · <span class="mono-id" style="font-size:11.5px">${esc(p.tz)}</span></span>
+          <span class="status-pill ${statusClass(p.status)}"><span class="status-dot"></span>${esc(p.status)}</span>
+        </div>
+      </button>`).join("");
+
+    $("#serviceGrid").innerHTML = services.map(s => `
+      <button class="service-tile" type="button" data-toast="${esc(s.msg)}">
+        <div><strong>${esc(s.title)}</strong><span>${esc(s.desc)}</span></div>
+        ${arrowSvg}
+      </button>`).join("");
+  }
+
+  function openDrawer(title, bodyHtml, footHtml) {
+    state.lastFocused = document.activeElement;
+    $("#drawerTitle").textContent = title;
+    $("#drawerBody").innerHTML = bodyHtml;
+    $("#drawerFoot").innerHTML = footHtml;
+    $("#backdrop").classList.add("open");
+    $("#drawer").classList.add("open");
+    $("#drawer").setAttribute("aria-hidden", "false");
+    $("#drawerClose").focus();
+  }
+
+  function closeDrawer() {
+    $("#backdrop").classList.remove("open");
+    $("#drawer").classList.remove("open");
+    $("#drawer").setAttribute("aria-hidden", "true");
+    if (state.lastFocused) state.lastFocused.focus();
+  }
+
+  function updateRequestStatus(id, nextStatus) {
+    const req = requests.find(r => r.id === id);
+    if (!req || req.status === nextStatus) return;
+    const prevStatus = req.status;
+    req.status = nextStatus;
+    state.flashedId = id;
+    renderApprovals();
+    syncPendingCounts(true);
+    closeDrawer();
+    showToast(`${req.id} marked ${nextStatus}.`, () => {
+      req.status = prevStatus;
+      state.flashedId = id;
+      renderApprovals();
+      syncPendingCounts(true);
+    });
+  }
+
+  function openRequestDrawer(id) {
+    const r = requests.find(item => item.id === id);
+    if (!r) return;
+    openDrawer(
+      `${r.id} — ${r.category}`,
+      `<div style="display:flex;align-items:center;justify-content:space-between;">
+         <span class="mono-id" style="font-size:20px;">${esc(r.amount)}</span>
+         <span class="status-pill ${statusClass(r.status)}"><span class="status-dot"></span>${esc(r.status)}</span>
+       </div>
+       <div class="detail-grid">
+         <div><div class="detail-label">Requester</div><div class="detail-value">${esc(r.requester)}</div></div>
+         <div><div class="detail-label">Submitted</div><div class="detail-value">${esc(r.submitted)}</div></div>
+         <div><div class="detail-label">Category</div><div class="detail-value">${esc(r.category)}</div></div>
+         <div><div class="detail-label">Request ID</div><div class="detail-value mono-id">${esc(r.id)}</div></div>
+       </div>
+       <div>
+         <div class="detail-label" style="margin-bottom:6px;">Summary</div>
+         <p class="detail-copy">${esc(r.summary)}</p>
+       </div>`,
+      `<button class="btn btn-flag" type="button" id="actFlag">Flag</button>
+       <button class="btn btn-approve" type="button" id="actApprove">Approve</button>`
+    );
+    $("#actApprove").addEventListener("click", () => updateRequestStatus(r.id, "Approved"));
+    $("#actFlag").addEventListener("click", () => updateRequestStatus(r.id, "Flagged"));
+  }
+
+  function openPersonDrawer(email) {
+    const p = people.find(item => item.email === email);
+    if (!p) return;
+    openDrawer(
+      p.name,
+      `<div style="display:flex;align-items:center;gap:14px;">
+         <div class="avatar-soft" style="width:48px;height:48px;font-size:15px;">${initials(p.name)}</div>
+         <div>
+           <div style="font-size:17px;font-weight:650;">${esc(p.name)}</div>
+           <div style="color:var(--ink-2);font-size:13px;">${esc(p.role)}</div>
+         </div>
+       </div>
+       <div class="detail-grid">
+         <div><div class="detail-label">Department</div><div class="detail-value">${esc(p.dept)}</div></div>
+         <div><div class="detail-label">Time Zone</div><div class="detail-value mono-id">${esc(p.tz)}</div></div>
+         <div><div class="detail-label">Status</div><div class="detail-value">${esc(p.status)}</div></div>
+         <div><div class="detail-label">Email</div><div class="detail-value" style="font-size:12px;word-break:break-all;">${esc(p.email)}</div></div>
+       </div>`,
+      `<button class="btn btn-primary" type="button" id="actPing">Send Quick Ping</button>`
+    );
+    $("#actPing").addEventListener("click", () => {
+      closeDrawer();
+      showToast(`Quick ping sent to ${p.name} (${p.tz}).`);
+    });
+  }
+
+  // Event Wiring
+  document.querySelectorAll(".nav-btn").forEach(btn =>
+    btn.addEventListener("click", () => switchView(btn.dataset.view))
+  );
+
+  $("#qaReview").addEventListener("click", () => switchView("approvals", { reqFilter: "Pending" }));
+  $("#kpiPendingCard").addEventListener("click", () => switchView("approvals", { reqFilter: "Pending" }));
+  $("#kpiPendingCard").addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); switchView("approvals", { reqFilter: "Pending" }); }
+  });
+
+  document.addEventListener("click", e => {
+    const toastBtn = e.target.closest("[data-toast]");
+    if (toastBtn) showToast(toastBtn.dataset.toast);
+  });
+
+  $("#approvalTabs").addEventListener("click", e => {
+    const tab = e.target.closest("[data-status]");
+    if (!tab) return;
+    state.reqFilter = tab.dataset.status;
+    renderApprovals();
+  });
+
+  $("#reqSearch").addEventListener("input", e => {
+    state.reqQuery = e.target.value;
+    renderApprovals();
+  });
+
+  $("#requestsBody").addEventListener("click", e => {
+    const row = e.target.closest(".req-row");
+    if (row) openRequestDrawer(row.dataset.id);
+  });
+
+  $("#requestsBody").addEventListener("keydown", e => {
+    const row = e.target.closest(".req-row");
+    if (row && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openRequestDrawer(row.dataset.id); }
+  });
+
+  $("#deptFilters").addEventListener("click", e => {
+    const tab = e.target.closest("[data-dept]");
+    if (!tab) return;
+    state.dept = tab.dataset.dept;
+    renderPeople();
+  });
+
+  $("#peopleGrid").addEventListener("click", e => {
+    const card = e.target.closest(".person-card");
+    if (card) openPersonDrawer(card.dataset.email);
+  });
+
+  $("#drawerClose").addEventListener("click", closeDrawer);
+  $("#backdrop").addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && $("#drawer").classList.contains("open")) closeDrawer();
+  });
+  window.addEventListener("resize", positionNavIndicator);
+
+  // Initial Render
+  renderHome();
+  renderApprovals();
+  renderPeople();
+  syncPendingCounts(false);
+  positionNavIndicator();
+})();
+</script>
+</body>
+</html>

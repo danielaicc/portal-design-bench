@@ -3,8 +3,8 @@
   "prompt": "v1",
   "model": "Astra 6.3",
   "effort": "xhigh",
-  "madeWith": null,
-  "outputTokens": null,
+  "madeWith": "Codex",
+  "outputTokens": 20945,
   "made": "2026-12-23",
   "addedBy": "danielaicc"
 }

@@ -3,6 +3,41 @@
   "github": "danielaicc",
   "prompt": "v1",
   "scores": {
+    "v1-astra-6.3-high": {
+      "visual": 2,
+      "motion": 4,
+      "ux": 3,
+      "note": "lacked uniqueness; decent mobile presentation",
+      "date": "2026-12-23"
+    },
+    "v1-astra-6.3-light": {
+      "visual": 3,
+      "motion": 3,
+      "ux": 3,
+      "note": "step above mediocre; weak text and generic elements",
+      "date": "2026-12-23"
+    },
+    "v1-astra-6.3-max": {
+      "visual": 3,
+      "motion": 3,
+      "ux": 3,
+      "note": "generic, lacking delight; mobile layout issues",
+      "date": "2026-12-23"
+    },
+    "v1-astra-6.3-medium": {
+      "visual": 3,
+      "motion": 3,
+      "ux": 3,
+      "note": "mediocre, generic components; acceptable mobile layout",
+      "date": "2026-12-23"
+    },
+    "v1-astra-6.3-xhigh": {
+      "visual": 3,
+      "motion": 4,
+      "ux": 4,
+      "note": "preferred candidate; good motion, best mobile layout, still some generic components",
+      "date": "2026-12-23"
+    },
     "v1-fable-5.2-high": {
       "visual": 2,
       "motion": 3,

@@ -1,6 +1,6 @@
 /* Same look as the first case study: plain gray ground, black ink, wide Archivo, square corners, nothing floating. */
-:root{color-scheme:light;--bg:#e6e6e6;--lift:#f1f1f1;--ink:#121212;--ink2:#4c4c4c;--rule:#b4b4b4;--hair:#cbcbcb;--track:#c6c6c6;--opus:#d43d0c;--fable:#00806b;--sonnet:#4a48d6;--astra:#121212;--other:#121212;--bad:#b3261e;--focus:#0b57d0;--ease:cubic-bezier(.22,1,.36,1)}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#171717;--lift:#232323;--ink:#f1f1f1;--ink2:#b0b0b0;--rule:#4b4b4b;--hair:#343434;--track:#424242;--opus:#f2683a;--fable:#1fa98f;--sonnet:#8583f5;--astra:#f1f1f1;--other:#f1f1f1;--bad:#ff9d94;--focus:#8ab4ff}}
+:root{color-scheme:light;--bg:#e6e6e6;--lift:#f1f1f1;--ink:#121212;--ink2:#4c4c4c;--rule:#b4b4b4;--hair:#cbcbcb;--track:#c6c6c6;--opus:#d43d0c;--fable:#00806b;--sonnet:#4a48d6;--astra:#121212;--neon:#b41878;--helium:#9a6000;--carbon:#0d68a8;--other:#121212;--bad:#b3261e;--focus:#0b57d0;--ease:cubic-bezier(.22,1,.36,1)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#171717;--lift:#232323;--ink:#f1f1f1;--ink2:#b0b0b0;--rule:#4b4b4b;--hair:#343434;--track:#424242;--opus:#f2683a;--fable:#1fa98f;--sonnet:#8583f5;--astra:#f1f1f1;--neon:#f06ec0;--helium:#e6ad3a;--carbon:#55b2f5;--other:#f1f1f1;--bad:#ff9d94;--focus:#8ab4ff}}
 
 *{box-sizing:border-box;margin:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scrollbar-color:var(--ink2) var(--bg);scroll-padding-top:20px}
@@ -28,10 +28,13 @@ h1:focus,h2:focus{outline:none}
 
 /* Model marks: shape and color together, always next to a name */
 .m{display:inline-block;flex:none;width:12px;height:12px;background:var(--c);forced-color-adjust:none}
-.opus{--c:var(--opus)}.fable{--c:var(--fable)}.sonnet{--c:var(--sonnet)}.astra{--c:var(--astra)}.other{--c:var(--other)}
+.opus{--c:var(--opus)}.fable{--c:var(--fable)}.sonnet{--c:var(--sonnet)}.astra{--c:var(--astra)}.neon{--c:var(--neon)}.helium{--c:var(--helium)}.carbon{--c:var(--carbon)}.other{--c:var(--other)}
 .m.circle{border-radius:50%}
 .m.diamond{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);scale:1.2}
 .m.triangle{clip-path:polygon(50% 4%,100% 94%,0 94%);scale:1.1}
+.m.cross{clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%);scale:1.1}
+.m.down{clip-path:polygon(0 6%,100% 6%,50% 96%);scale:1.1}
+.m.frame{background:none;border:3px solid var(--c)}
 .m.ring{background:none;border:3px solid var(--c);border-radius:50%}
 
 /* Controls */

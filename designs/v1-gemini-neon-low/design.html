@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meridian — Internal Operations Portal</title>
+<style>
+  :root {
+    --bg: #F6F5F1;
+    --surface: #FFFFFF;
+    --surface-subtle: #FBFBF9;
+    --border: #E5E2DA;
+    --border-strong: #D4D0C5;
+    --ink: #18181B;
+    --ink-2: #575652;
+    --ink-3: #85837D;
+    --accent: #0E6B58;
+    --accent-hover: #0A5546;
+    --accent-soft: #E8F4F0;
+    --pending-fg: #9A5504;
+    --pending-bg: #FEF4DF;
+    --approved-fg: #15693A;
+    --approved-bg: #E5F6EC;
+    --flagged-fg: #B41E3A;
+    --flagged-bg: #FDECEF;
+    --focus-ring: 0 0 0 2px #FFFFFF, 0 0 0 4px #0E6B58;
+    --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04);
+    --shadow-md: 0 8px 24px rgba(24, 24, 27, 0.08);
+    --shadow-lg: 0 20px 48px rgba(24, 24, 27, 0.16);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+  }
+
+  button, input {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  /* Shell Layout */
+  .sidebar {
+    width: 248px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 14px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 20;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 10px 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.02em;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--ink-3);
+    display: block;
+    margin-top: -2px;
+  }
+
+  .nav-list {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+  }
+
+  .nav-indicator {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 40px;
+    background: var(--accent-soft);
+    border-radius: var(--radius-sm);
+    transition: transform 280ms var(--ease), opacity 200ms var(--ease);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .nav-btn {
+    position: relative;
+    z-index: 1;
+    height: 40px;
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-sm);
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: color 180ms var(--ease), transform 120ms var(--ease);
+    text-align: left;
+  }
+
+  .nav-btn:hover { color: var(--ink); }
+  .nav-btn:active { transform: scale(0.985); }
+  .nav-btn[aria-current="page"] { color: var(--accent); font-weight: 600; }
+
+  .nav-badge {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--pending-bg);
+    color: var(--pending-fg);
+    transition: transform 220ms var(--ease), background 200ms ease, color 200ms ease;
+  }
+
+  .nav-badge.zero {
+    background: var(--approved-bg);
+    color: var(--approved-fg);
+  }
+
+  .nav-badge.pop { transform: scale(1.18); }
+
+  .user-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 10px 4px;
+    border-top: 1px solid var(--border);
+    margin-top: auto;
+  }
+
+  .avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background: #18181B;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    letter-spacing: 0.02em;
+  }
+
+  .user-name { font-size: 13px; font-weight: 600; line-height: 1.25; }
+  .user-role { font-size: 11.5px; color: var(--ink-3); }
+
+  /* Main Content */
+  .main {
+    flex: 1;
+    min-width: 0;
+    padding: 32px 40px 56px;
+    max-width: 1180px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .view {
+    display: none;
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .view.active {
+    display: block;
+    animation: viewIn 320ms var(--ease) forwards;
+  }
+
+  @keyframes viewIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .stagger {
+    opacity: 0;
+    transform: translateY(10px);
+    animation: riseIn 420ms var(--ease) forwards;
+    animation-delay: calc(var(--i, 0) * 55ms);
+  }
+
+  @keyframes riseIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Page Header */
+  .page-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+    margin-bottom: 4px;
+  }
+
+  h1 {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+
+  h2 {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  /* Buttons */
+  .actions-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    box-shadow: var(--shadow-sm);
+    transition: background 150ms ease, border-color 150ms ease, transform 120ms var(--ease);
+  }
+
+  .btn:hover { background: var(--surface-subtle); border-color: #BDB8AC; }
+  .btn:active { transform: translateY(1px) scale(0.985); }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+  .btn-danger {
+    background: var(--flagged-bg);
+    border-color: #F4C4CE;
+    color: var(--flagged-fg);
+  }
+
+  .btn-danger:hover { background: #FBD9E0; }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .kpi-card {
+    padding: 18px 20px;
+    transition: transform 200ms var(--ease), border-color 200ms ease;
+  }
+
+  .kpi-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+
+  .kpi-label {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+
+  .kpi-val {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    margin-bottom: 6px;
+    display: inline-block;
+    transition: transform 220ms var(--ease), color 200ms ease;
+  }
+
+  .kpi-val.pop { transform: scale(1.12); color: var(--accent); }
+  .kpi-meta { font-size: 12px; color: var(--ink-3); }
+
+  /* Two-column Home grid */
+  .home-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 18px;
+  }
+
+  .panel-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .panel-meta {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+
+  .list-item {
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--border);
+    transition: background 150ms ease;
+  }
+
+  .list-item:last-child { border-bottom: none; }
+  .list-item:hover { background: var(--surface-subtle); }
+
+  .ann-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--bg);
+    color: var(--ink-2);
+    border: 1px solid var(--border);
+  }
+
+  .ann-time { font-size: 12px; color: var(--ink-3); margin-left: auto; }
+  .ann-title { font-size: 14px; font-weight: 600; }
+  .ann-body { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+
+  .sched-row {
+    display: grid;
+    grid-template-columns: 58px 1fr auto;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .sched-time {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .sched-title { font-size: 13.5px; font-weight: 600; }
+  .sched-loc { font-size: 12px; color: var(--ink-3); }
+
+  /* Controls & Filters */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .pill-group {
+    display: inline-flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 150ms ease, color 150ms ease, border-color 150ms ease, transform 120ms var(--ease);
+  }
+
+  .pill:hover { border-color: var(--border-strong); color: var(--ink); }
+  .pill:active { transform: scale(0.97); }
+  .pill.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+
+  .pill-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    opacity: 0.78;
+  }
+
+  .search-wrap {
+    position: relative;
+    min-width: 240px;
+    flex: 0 1 300px;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-3);
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 8px 12px 8px 34px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-size: 13px;
+  }
+
+  /* Approvals Table */
+  .req-list { overflow: hidden; }
+
+  .req-row {
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: left;
+    display: grid;
+    grid-template-columns: 92px 1.2fr 100px 105px 100px 96px;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 160ms ease, transform 160ms var(--ease);
+  }
+
+  .req-row:last-child { border-bottom: none; }
+  .req-row:hover { background: var(--surface-subtle); }
+  .req-row.flash { animation: rowFlash 520ms var(--ease); }
+
+  @keyframes rowFlash {
+    0% { background: var(--accent-soft); }
+    100% { background: transparent; }
+  }
+
+  .mono { font-family: var(--font-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .req-person { font-size: 13.5px; font-weight: 600; }
+  .req-summary {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .status-badge {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: fit-content;
+    transition: background 200ms ease, color 200ms ease;
+  }
+
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .status-Pending, .status-InFocus { background: var(--pending-bg); color: var(--pending-fg); }
+  .status-Approved, .status-Available { background: var(--approved-bg); color: var(--approved-fg); }
+  .status-Flagged, .status-OOO { background: var(--flagged-bg); color: var(--flagged-fg); }
+
+  .empty-state {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--ink-3);
+    font-size: 13.5px;
+  }
+
+  /* People & Hub */
+  .people-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .person-card {
+    padding: 18px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: transform 200ms var(--ease), border-color 180ms ease, box-shadow 200ms ease;
+  }
+
+  .person-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+  }
+
+  .person-head { display: flex; align-items: center; gap: 12px; }
+  .person-meta { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--ink-3); }
+
+  .hub-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .hub-tile {
+    padding: 18px 20px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    transition: transform 180ms var(--ease), border-color 180ms ease, background 180ms ease;
+  }
+
+  .hub-tile:hover { transform: translateY(-2px); border-color: var(--accent); background: var(--surface-subtle); }
+  .hub-tile:active { transform: translateY(0) scale(0.99); }
+  .hub-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+  .hub-desc { font-size: 12.5px; color: var(--ink-2); }
+
+  /* Slide-Over Drawer */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(24, 24, 27, 0.34);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 240ms var(--ease);
+    z-index: 40;
+  }
+
+  .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  .drawer {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: min(440px, calc(100vw - 24px));
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-lg);
+    transform: translateX(calc(100% + 24px));
+    transition: transform 280ms var(--ease);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .drawer.open { transform: translateX(0); }
+
+  .drawer-head {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    color: var(--ink-2);
+    transition: background 150ms ease, color 150ms ease;
+  }
+
+  .icon-btn:hover { background: var(--bg); color: var(--ink); }
+
+  .drawer-body {
+    padding: 22px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+  }
+
+  .detail-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3); }
+  .detail-val { font-size: 13.5px; font-weight: 600; margin-top: 2px; }
+
+  .drawer-foot {
+    padding: 16px 22px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    background: var(--surface-subtle);
+  }
+
+  /* Toast */
+  .toast-stack {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 60;
+    pointer-events: none;
+  }
+
+  .toast {
+    pointer-events: auto;
+    background: #18181B;
+    color: #fff;
+    padding: 11px 14px;
+    border-radius: 10px;
+    box-shadow: var(--shadow-md);
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 260px;
+    max-width: 380px;
+    animation: toastIn 240ms var(--ease) forwards;
+  }
+
+  .toast.leaving { animation: toastOut 200ms var(--ease) forwards; }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes toastOut {
+    to { opacity: 0; transform: translateY(8px) scale(0.96); }
+  }
+
+  .toast-undo {
+    margin-left: auto;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 150ms ease;
+  }
+
+  .toast-undo:hover { background: rgba(255, 255, 255, 0.2); }
+
+  @media (max-width: 960px) {
+    body { flex-direction: column; }
+    .sidebar {
+      width: 100%;
+      height: auto;
+      position: sticky;
+      flex-direction: row;
+      align-items: center;
+      padding: 12px 16px;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+    .brand { border-bottom: none; padding: 0; margin: 0; }
+    .brand-sub, .user-role, .nav-indicator { display: none; }
+    .nav-list { flex-direction: row; flex: 1; justify-content: center; }
+    .nav-btn[aria-current="page"] { background: var(--accent-soft); }
+    .user-card { border-top: none; padding: 0; margin: 0; }
+    .main { padding: 24px 18px 48px; }
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .home-grid, .people-grid, .hub-grid { grid-template-columns: 1fr; }
+    .req-row { grid-template-columns: 82px 1fr auto; }
+    .req-hide-sm { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <aside class="sidebar" aria-label="Primary Navigation">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 12L5.5 4L8 9.5L10.5 4L14 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <span class="brand-name">Meridian</span>
+        <span class="brand-sub">Operations Portal</span>
+      </div>
+    </div>
+
+    <nav class="nav-list" id="navList">
+      <div class="nav-indicator" id="navIndicator" aria-hidden="true"></div>
+      <button class="nav-btn" data-view="home" aria-current="page">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 7.2L8 2.5L13.5 7.2V13.5H9.8V9.6H6.2V13.5H2.5V7.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-btn" data-view="approvals">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 8.2L7.2 9.9L10.8 6.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Approvals</span>
+        <span class="nav-badge" id="navPendingBadge">3</span>
+      </button>
+      <button class="nav-btn" data-view="people">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="6" cy="5.5" r="2.3" stroke="currentColor" stroke-width="1.5"/><path d="M2 13C2.4 10.7 4 9.5 6 9.5C8 9.5 9.6 10.7 10 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="11.3" cy="6.2" r="1.7" stroke="currentColor" stroke-width="1.4"/><path d="M11.3 9.7C12.7 9.7 13.7 10.5 14 12.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <span>People &amp; Hub</span>
+      </button>
+    </nav>
+
+    <div class="user-card">
+      <div class="avatar" aria-hidden="true">MC</div>
+      <div>
+        <div class="user-name">Maya Chen</div>
+        <div class="user-role">Operations Lead · Austin</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- View 1: Home -->
+    <section class="view active" id="view-home" aria-labelledby="home-title">
+      <header class="page-head stagger" style="--i:0">
+        <div>
+          <div class="eyebrow">Thursday, Oct 15</div>
+          <h1 id="home-title">Good morning, Maya</h1>
+        </div>
+        <div class="actions-row">
+          <button class="btn btn-primary" id="qaReview">Review Pending</button>
+          <button class="btn" id="qaPto">Request Time Off</button>
+          <button class="btn" id="qaRoom">Book Meeting Room</button>
+        </div>
+      </header>
+
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="home-grid">
+        <section class="card stagger" style="--i:5" aria-labelledby="ann-head">
+          <div class="panel-head">
+            <h2 id="ann-head">Company Announcements</h2>
+            <span class="panel-meta">3 updates</span>
+          </div>
+          <div id="announcementsList"></div>
+        </section>
+
+        <section class="card stagger" style="--i:6" aria-labelledby="sched-head">
+          <div class="panel-head">
+            <h2 id="sched-head">Today's Schedule</h2>
+            <span class="panel-meta">CT · 4 items</span>
+          </div>
+          <div id="scheduleList"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- View 2: Approvals -->
+    <section class="view" id="view-approvals" aria-labelledby="approvals-title">
+      <header class="page-head">
+        <div>
+          <div class="eyebrow">Requests Queue</div>
+          <h1 id="approvals-title">Approvals</h1>
+        </div>
+      </header>
+
+      <div class="toolbar">
+        <div class="pill-group" id="approvalTabs" role="tablist" aria-label="Filter approvals"></div>
+        <div class="search-wrap">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7.2" cy="7.2" r="4.8" stroke="currentColor" stroke-width="1.5"/><path d="M11 11L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <input class="search-input" id="approvalSearch" type="search" placeholder="Search ID, requester, category..." aria-label="Search requests">
+        </div>
+      </div>
+
+      <div class="card req-list" id="requestsList"></div>
+    </section>
+
+    <!-- View 3: People & Hub -->
+    <section class="view" id="view-people" aria-labelledby="people-title">
+      <header class="page-head">
+        <div>
+          <div class="eyebrow">Team Directory &amp; Self-Service</div>
+          <h1 id="people-title">People &amp; Hub</h1>
+        </div>
+      </header>
+
+      <div class="toolbar">
+        <div class="pill-group" id="deptPills" role="group" aria-label="Filter by department"></div>
+      </div>
+
+      <div class="people-grid" id="peopleGrid"></div>
+
+      <div class="page-head" style="margin-bottom:14px">
+        <h2>Self-Service Requests</h2>
+      </div>
+      <div class="hub-grid" id="hubGrid"></div>
+    </section>
+  </main>
+
+  <!-- Shared Slide-Over Detail Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <div class="eyebrow" id="drawerEyebrow"></div>
+        <h2 id="drawerTitle"></h2>
+      </div>
+      <button class="icon-btn" id="drawerClose" aria-label="Close panel">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-foot" id="drawerFoot"></div>
+  </aside>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+<script>
+(() => {
+  const announcements = [
+    { title: "Q4 Benefits Open Enrollment", dept: "HR", time: "2h ago", body: "Review medical and dental selections before Friday, Oct 23." },
+    { title: "Austin Office Wi-Fi Maintenance", dept: "IT", time: "Yesterday", body: "Brief 15-minute reset scheduled Saturday at 6:00 AM CT." },
+    { title: "New Client Onboarding Playbook v2", dept: "Ops", time: "Oct 13", body: "Updated checklist and handoff templates now live in Hub." }
+  ];
+
+  const schedule = [
+    { time: "09:30", title: "Ops Daily Standup", loc: "Room B / Zoom" },
+    { time: "11:00", title: "Vendor Budget Review", loc: "Finance" },
+    { time: "14:00", title: "New Hire Orientation", loc: "Floor 3" },
+    { time: "16:15", title: "Weekly Systems Check", loc: "IT Lead" }
+  ];
+
+  const requests = [
+    { id: "REQ-204", person: "Devon Brooks", category: "Software", amount: "$1,440/yr", time: "Today 09:10", status: "Pending", summary: "Annual Figma seats for 3 new product designers." },
+    { id: "REQ-203", person: "Priya Nair", category: "Travel", amount: "$680", time: "Today 08:25", status: "Pending", summary: "Client site visit flight and hotel in Denver (Oct 21–22)." },
+    { id: "REQ-202", person: "Samir Patel", category: "Equipment", amount: "$2,150", time: "Yesterday", status: "Pending", summary: "Replacement workstation laptop for field coordinator." },
+    { id: "REQ-201", person: "Hannah Ortiz", category: "Time Off", amount: "3 days", time: "Oct 13", status: "Approved", summary: "PTO request for Nov 4–6; backup coverage confirmed." },
+    { id: "REQ-200", person: "Lucas Meyer", category: "Vendor", amount: "$4,800", time: "Oct 12", status: "Flagged", summary: "Unbudgeted courier surcharge; needs finance code before payout." }
+  ];
+
+  const people = [
+    { name: "Devon Brooks", role: "Design Lead", dept: "Design", tz: "CT", status: "Available", email: "devon@meridian.internal" },
+    { name: "Priya Nair", role: "Account Director", dept: "Operations", tz: "MT", status: "In Focus", email: "priya@meridian.internal" },
+    { name: "Samir Patel", role: "Systems Engineer", dept: "Engineering", tz: "ET", status: "Available", email: "samir@meridian.internal" },
+    { name: "Hannah Ortiz", role: "People Partner", dept: "Operations", tz: "CT", status: "OOO", email: "hannah@meridian.internal" },
+    { name: "Lucas Meyer", role: "FP&A Manager", dept: "Finance", tz: "ET", status: "Available", email: "lucas@meridian.internal" },
+    { name: "Tessa Kim", role: "Frontend Engineer", dept: "Engineering", tz: "PT", status: "In Focus", email: "tessa@meridian.internal" }
+  ];
+
+  const hubServices = [
+    { title: "Submit IT Ticket", desc: "Hardware, VPN, or access help" },
+    { title: "Expense Reimbursement", desc: "Upload receipts for payroll" },
+    { title: "Reserve Desk / Room", desc: "Austin & Denver offices" }
+  ];
+
+  const state = {
+    view: "home",
+    approvalFilter: "All",
+    approvalQuery: "",
+    deptFilter: "All",
+    drawerItem: null,
+    lastFlashedId: null
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const initials = (name) => name.split(" ").map((p) => p[0]).join("").slice(0, 2);
+  const statusClass = (s) => "status-" + s.replace(/\s+/g, "");
+  const pendingCount = () => requests.filter((r) => r.status === "Pending").length;
+
+  function renderNavIndicator() {
+    const active = document.querySelector(`.nav-btn[data-view="${state.view}"]`);
+    const ind = $("navIndicator");
+    if (active && ind) ind.style.transform = `translateY(${active.offsetTop}px)`;
+  }
+
+  function switchView(viewName) {
+    state.view = viewName;
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.setAttribute("aria-current", btn.dataset.view === viewName ? "page" : "false");
+    });
+    document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+    $(`view-${viewName}`).classList.add("active");
+    renderNavIndicator();
+  }
+
+  function updatePendingCounters(animate = false) {
+    const count = pendingCount();
+    const badge = $("navPendingBadge");
+    badge.textContent = count;
+    badge.classList.toggle("zero", count === 0);
+
+    const kpiVal = $("kpiPendingVal");
+    const kpiMeta = $("kpiPendingMeta");
+    if (kpiVal) {
+      kpiVal.textContent = count;
+      kpiMeta.textContent = count === 0 ? "All caught up" : `${Math.min(count, 2)} due today`;
+    }
+
+    if (animate) {
+      [badge, kpiVal].forEach((el) => {
+        if (!el) return;
+        el.classList.remove("pop");
+        void el.offsetWidth;
+        el.classList.add("pop");
+        setTimeout(() => el.classList.remove("pop"), 240);
+      });
+    }
+  }
+
+  function renderHome() {
+    const kpis = [
+      { label: "Pending Approvals", val: pendingCount(), meta: "2 due today", id: "kpiPendingVal", metaId: "kpiPendingMeta" },
+      { label: "Team Availability", val: "84%", meta: "151 of 180 active" },
+      { label: "Open IT Tickets", val: "7", meta: "-3 vs. last week" },
+      { label: "Q4 Goal Progress", val: "68%", meta: "On track" }
+    ];
+
+    $("kpiGrid").innerHTML = kpis.map((k, idx) => `
+      <div class="card kpi-card stagger" style="--i:${idx + 1}">
+        <div class="kpi-label">${k.label}</div>
+        <div class="kpi-val" ${k.id ? `id="${k.id}"` : ""}>${k.val}</div>
+        <div class="kpi-meta" ${k.metaId ? `id="${k.metaId}"` : ""}>${k.meta}</div>
+      </div>
+    `).join("");
+
+    $("announcementsList").innerHTML = announcements.map((a) => `
+      <div class="list-item">
+        <div class="ann-top">
+          <span class="tag">${a.dept}</span>
+          <span class="ann-title">${a.title}</span>
+          <span class="ann-time">${a.time}</span>
+        </div>
+        <p class="ann-body">${a.body}</p>
+      </div>
+    `).join("");
+
+    $("scheduleList").innerHTML = schedule.map((s) => `
+      <div class="list-item sched-row">
+        <span class="sched-time">${s.time}</span>
+        <span class="sched-title">${s.title}</span>
+        <span class="sched-loc">${s.loc}</span>
+      </div>
+    `).join("");
+  }
+
+  function renderApprovals() {
+    const filters = ["All", "Pending", "Approved", "Flagged"];
+    $("approvalTabs").innerHTML = filters.map((f) => {
+      const count = f === "All" ? requests.length : requests.filter((r) => r.status === f).length;
+      return `<button class="pill ${state.approvalFilter === f ? "active" : ""}" role="tab" aria-selected="${state.approvalFilter === f}" data-filter="${f}">${f} <span class="pill-count">${count}</span></button>`;
+    }).join("");
+
+    const q = state.approvalQuery.trim().toLowerCase();
+    const filtered = requests.filter((r) => {
+      const matchStatus = state.approvalFilter === "All" || r.status === state.approvalFilter;
+      const matchQuery = !q || [r.id, r.person, r.category, r.summary].some((v) => v.toLowerCase().includes(q));
+      return matchStatus && matchQuery;
+    });
+
+    if (!filtered.length) {
+      $("requestsList").innerHTML = `<div class="empty-state">No requests match your current filter.</div>`;
+      return;
+    }
+
+    $("requestsList").innerHTML = filtered.map((r) => `
+      <button class="req-row ${state.lastFlashedId === r.id ? "flash" : ""}" data-req-id="${r.id}">
+        <span class="mono">${r.id}</span>
+        <div>
+          <div class="req-person">${r.person}</div>
+          <div class="req-summary">${r.summary}</div>
+        </div>
+        <span class="tag req-hide-sm">${r.category}</span>
+        <span class="mono req-hide-sm">${r.amount}</span>
+        <span class="ann-time req-hide-sm" style="margin-left:0">${r.time}</span>
+        <span class="status-badge ${statusClass(r.status)}"><span class="status-dot"></span>${r.status}</span>
+      </button>
+    `).join("");
+    state.lastFlashedId = null;
+  }
+
+  function renderPeople() {
+    const depts = ["All", "Operations", "Engineering", "Design", "Finance"];
+    $("deptPills").innerHTML = depts.map((d) => `
+      <button class="pill ${state.deptFilter === d ? "active" : ""}" data-dept="${d}">${d}</button>
+    `).join("");
+
+    const filtered = people.filter((p) => state.deptFilter === "All" || p.dept === state.deptFilter);
+    $("peopleGrid").innerHTML = filtered.map((p) => `
+      <button class="card person-card" data-email="${p.email}">
+        <div class="person-head">
+          <div class="avatar" style="background:var(--accent)">${initials(p.name)}</div>
+          <div>
+            <div class="req-person">${p.name}</div>
+            <div class="user-role">${p.role}</div>
+          </div>
+        </div>
+        <div class="person-meta">
+          <span>${p.dept} · <span class="mono">${p.tz}</span></span>
+          <span class="status-badge ${statusClass(p.status)}"><span class="status-dot"></span>${p.status}</span>
+        </div>
+      </button>
+    `).join("");
+
+    $("hubGrid").innerHTML = hubServices.map((s) => `
+      <button class="card hub-tile" data-hub="${s.title}">
+        <div>
+          <div class="hub-title">${s.title}</div>
+          <div class="hub-desc">${s.desc}</div>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="color:var(--accent);flex-shrink:0;margin-top:2px"><path d="M5 11L11 5M11 5H6.5M11 5V9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    `).join("");
+  }
+
+  function showToast(message, undoFn) {
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.innerHTML = `<span>${message}</span>`;
+    if (undoFn) {
+      const btn = document.createElement("button");
+      btn.className = "toast-undo";
+      btn.textContent = "Undo";
+      btn.addEventListener("click", () => {
+        undoFn();
+        dismiss();
+      });
+      toast.appendChild(btn);
+    }
+    $("toastStack").appendChild(toast);
+
+    let closed = false;
+    function dismiss() {
+      if (closed) return;
+      closed = true;
+      toast.classList.add("leaving");
+      setTimeout(() => toast.remove(), 200);
+    }
+    setTimeout(dismiss, undoFn ? 5200 : 3200);
+  }
+
+  function setRequestStatus(reqId, nextStatus, fromUndo = false) {
+    const req = requests.find((r) => r.id === reqId);
+    if (!req || req.status === nextStatus) return;
+    const prevStatus = req.status;
+    req.status = nextStatus;
+    state.lastFlashedId = reqId;
+    renderApprovals();
+    updatePendingCounters(true);
+    if (state.drawerItem && state.drawerItem.type === "request" && state.drawerItem.id === reqId) {
+      openRequestDrawer(reqId);
+    }
+    if (!fromUndo) {
+      showToast(`${req.id} marked ${nextStatus}.`, () => setRequestStatus(reqId, prevStatus, true));
+    } else {
+      showToast(`${req.id} restored to ${nextStatus}.`);
+    }
+  }
+
+  function openDrawer() {
+    $("drawerBackdrop").classList.add("open");
+    $("drawer").classList.add("open");
+    $("drawer").setAttribute("aria-hidden", "false");
+    $("drawerClose").focus();
+  }
+
+  function closeDrawer() {
+    $("drawerBackdrop").classList.remove("open");
+    $("drawer").classList.remove("open");
+    $("drawer").setAttribute("aria-hidden", "true");
+    state.drawerItem = null;
+  }
+
+  function openRequestDrawer(reqId) {
+    const req = requests.find((r) => r.id === reqId);
+    if (!req) return;
+    state.drawerItem = { type: "request", id: reqId };
+    $("drawerEyebrow").textContent = `${req.id} · ${req.category}`;
+    $("drawerTitle").textContent = req.person;
+    $("drawerBody").innerHTML = `
+      <span class="status-badge ${statusClass(req.status)}"><span class="status-dot"></span>${req.status}</span>
+      <p style="font-size:14px;color:var(--ink)">${req.summary}</p>
+      <div class="detail-grid">
+        <div><div class="detail-label">Amount / Duration</div><div class="detail-val mono">${req.amount}</div></div>
+        <div><div class="detail-label">Submitted</div><div class="detail-val">${req.time}</div></div>
+        <div><div class="detail-label">Category</div><div class="detail-val">${req.category}</div></div>
+        <div><div class="detail-label">Requester</div><div class="detail-val">${req.person}</div></div>
+      </div>
+    `;
+    $("drawerFoot").innerHTML = `
+      <button class="btn btn-danger" id="drawerFlagBtn" ${req.status === "Flagged" ? "disabled" : ""}>Flag Request</button>
+      <button class="btn btn-primary" id="drawerApproveBtn" ${req.status === "Approved" ? "disabled" : ""}>Approve</button>
+    `;
+    $("drawerApproveBtn").addEventListener("click", () => {
+      setRequestStatus(req.id, "Approved");
+      closeDrawer();
+    });
+    $("drawerFlagBtn").addEventListener("click", () => {
+      setRequestStatus(req.id, "Flagged");
+      closeDrawer();
+    });
+    openDrawer();
+  }
+
+  function openPersonDrawer(email) {
+    const p = people.find((x) => x.email === email);
+    if (!p) return;
+    state.drawerItem = { type: "person", email };
+    $("drawerEyebrow").textContent = `${p.dept} · ${p.tz}`;
+    $("drawerTitle").textContent = p.name;
+    $("drawerBody").innerHTML = `
+      <div class="person-head">
+        <div class="avatar" style="width:46px;height:46px;font-size:15px;background:var(--accent)">${initials(p.name)}</div>
+        <div>
+          <div style="font-size:15px;font-weight:600">${p.role}</div>
+          <span class="status-badge ${statusClass(p.status)}" style="margin-top:4px"><span class="status-dot"></span>${p.status}</span>
+        </div>
+      </div>
+      <div class="detail-grid">
+        <div><div class="detail-label">Department</div><div class="detail-val">${p.dept}</div></div>
+        <div><div class="detail-label">Time Zone</div><div class="detail-val mono">${p.tz}</div></div>
+        <div style="grid-column:1 / -1"><div class="detail-label">Email</div><div class="detail-val mono">${p.email}</div></div>
+      </div>
+    `;
+    $("drawerFoot").innerHTML = `
+      <button class="btn" id="drawerCancelBtn">Close</button>
+      <button class="btn btn-primary" id="drawerPingBtn">Send Quick Ping</button>
+    `;
+    $("drawerCancelBtn").addEventListener("click", closeDrawer);
+    $("drawerPingBtn").addEventListener("click", () => {
+      showToast(`Quick ping sent to ${p.name}.`);
+      closeDrawer();
+    });
+    openDrawer();
+  }
+
+  // Event Wiring
+  $("navList").addEventListener("click", (e) => {
+    const btn = e.target.closest(".nav-btn");
+    if (btn) switchView(btn.dataset.view);
+  });
+
+  $("qaReview").addEventListener("click", () => {
+    state.approvalFilter = "Pending";
+    renderApprovals();
+    switchView("approvals");
+  });
+  $("qaPto").addEventListener("click", () => showToast("Time off request form opened for Maya Chen."));
+  $("qaRoom").addEventListener("click", () => showToast("Meeting room booking started for Austin HQ."));
+
+  $("approvalTabs").addEventListener("click", (e) => {
+    const pill = e.target.closest(".pill");
+    if (!pill) return;
+    state.approvalFilter = pill.dataset.filter;
+    renderApprovals();
+  });
+
+  $("approvalSearch").addEventListener("input", (e) => {
+    state.approvalQuery = e.target.value;
+    renderApprovals();
+  });
+
+  $("requestsList").addEventListener("click", (e) => {
+    const row = e.target.closest(".req-row");
+    if (row) openRequestDrawer(row.dataset.reqId);
+  });
+
+  $("deptPills").addEventListener("click", (e) => {
+    const pill = e.target.closest(".pill");
+    if (!pill) return;
+    state.deptFilter = pill.dataset.dept;
+    renderPeople();
+  });
+
+  $("peopleGrid").addEventListener("click", (e) => {
+    const card = e.target.closest(".person-card");
+    if (card) openPersonDrawer(card.dataset.email);
+  });
+
+  $("hubGrid").addEventListener("click", (e) => {
+    const tile = e.target.closest(".hub-tile");
+    if (tile) showToast(`${tile.dataset.hub} request started.`);
+  });
+
+  $("drawerClose").addEventListener("click", closeDrawer);
+  $("drawerBackdrop").addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && $("drawer").classList.contains("open")) closeDrawer();
+  });
+  window.addEventListener("resize", renderNavIndicator);
+
+  // Initial Render
+  renderHome();
+  renderApprovals();
+  renderPeople();
+  updatePendingCounters(false);
+  renderNavIndicator();
+})();
+</script>
+</body>
+</html>

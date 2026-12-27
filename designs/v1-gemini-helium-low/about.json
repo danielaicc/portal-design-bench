@@ -1,0 +1,10 @@
+{
+  "id": "v1-gemini-helium-low",
+  "prompt": "v1",
+  "model": "Gemini Helium",
+  "effort": "low",
+  "madeWith": "Antigravity",
+  "outputTokens": 15020,
+  "made": "2026-12-26",
+  "addedBy": "danielaicc"
+}

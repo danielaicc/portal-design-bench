@@ -1,0 +1,10 @@
+{
+  "id": "v1-gemini-carbon-low",
+  "prompt": "v1",
+  "model": "Gemini Carbon",
+  "effort": "low",
+  "madeWith": "Antigravity",
+  "outputTokens": 14329,
+  "made": "2026-12-26",
+  "addedBy": "danielaicc"
+}

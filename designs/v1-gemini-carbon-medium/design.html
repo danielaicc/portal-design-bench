@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meridian — Internal Operations Portal</title>
+  <style>
+    :root {
+      --bg: #f5f4ef;
+      --surface: #ffffff;
+      --surface-alt: #eeece5;
+      --surface-hover: #faf9f6;
+      --border: #e3e0d6;
+      --border-strong: #cfcbc0;
+      --ink: #171917;
+      --ink-secondary: #535650;
+      --ink-muted: #7d8078;
+      --brand: #115e59;
+      --brand-soft: #e6f2f0;
+      --brand-ink: #0b3f3c;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --amber-border: #f5d08a;
+      --green: #166534;
+      --green-bg: #dcfce7;
+      --green-border: #a7e3bc;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --red-border: #f5b5b5;
+      --focus: #0f766e;
+      --radius-sm: 8px;
+      --radius: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(23, 25, 23, 0.04);
+      --shadow-md: 0 8px 24px -8px rgba(23, 25, 23, 0.08), 0 1px 3px rgba(23, 25, 23, 0.04);
+      --shadow-drawer: -16px 0 40px -12px rgba(23, 25, 23, 0.16);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+    button, input, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+    .app-shell { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      position: sticky; top: 0; height: 100vh;
+      background: #efede6; border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 22px 16px 18px; z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 4px 10px 22px; border-bottom: 1px solid var(--border); }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 9px; background: var(--brand); color: #fff;
+      display: grid; place-items: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.2); flex-shrink: 0;
+    }
+    .brand-name { font-size: 17px; font-weight: 650; letter-spacing: -0.02em; color: var(--ink); display: block; line-height: 1.1; }
+    .brand-sub { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-muted); letter-spacing: 0.04em; text-transform: uppercase; }
+
+    .nav-section { margin-top: 20px; position: relative; }
+    .nav-label { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); padding: 0 12px 8px; }
+    .nav-list { position: relative; display: flex; flex-direction: column; gap: 4px; }
+    .nav-indicator {
+      position: absolute; left: 0; right: 0; height: 40px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+      transform: translateY(0); transition: transform 260ms var(--ease), height 260ms var(--ease);
+      pointer-events: none; z-index: 0;
+    }
+    .nav-btn {
+      position: relative; z-index: 1; height: 40px; padding: 0 12px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 14px; font-weight: 500; color: var(--ink-secondary);
+      transition: color 160ms ease, transform 120ms ease;
+    }
+    .nav-btn:hover { color: var(--ink); }
+    .nav-btn:active { transform: scale(0.985); }
+    .nav-btn[aria-current="page"] { color: var(--ink); font-weight: 600; }
+    .nav-btn-left { display: flex; align-items: center; gap: 10px; }
+    .nav-btn svg { width: 17px; height: 17px; color: var(--ink-muted); transition: color 160ms ease; }
+    .nav-btn[aria-current="page"] svg { color: var(--brand); }
+    .badge-count {
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      min-width: 22px; height: 20px; padding: 0 6px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border);
+      transition: transform 220ms var(--ease), background-color 200ms ease, color 200ms ease;
+    }
+    .badge-count.zero { background: var(--surface-alt); color: var(--ink-muted); border-color: var(--border); }
+    .pop { transform: scale(1.16); }
+
+    .sidebar-footer { border-top: 1px solid var(--border); padding-top: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .hq-pill {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 11px; color: var(--ink-secondary);
+      background: rgba(255,255,255,0.55); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 10px;
+    }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,0.16); display: inline-block; margin-right: 6px; }
+    .user-card { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 10px; }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 10px; font-family: var(--font-mono); font-size: 12.5px; font-weight: 650;
+      display: grid; place-items: center; flex-shrink: 0; letter-spacing: 0.02em;
+      background: var(--brand); color: #fff;
+    }
+    .user-meta { min-width: 0; }
+    .user-name { font-size: 13.5px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-role { font-size: 12px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Main Workspace */
+    .main-area { display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      height: 60px; padding: 0 36px; border-bottom: 1px solid var(--border);
+      background: rgba(245, 244, 239, 0.86); backdrop-filter: blur(8px);
+      position: sticky; top: 0; z-index: 8;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .crumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-muted); }
+    .crumb strong { color: var(--ink); font-weight: 600; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-secondary); }
+    .kbd-hint { padding: 3px 7px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); color: var(--ink-muted); }
+
+    .content-wrap { max-width: 1140px; width: 100%; margin: 0 auto; padding: 30px 36px 56px; }
+
+    /* First-paint entrance & view transitions */
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stagger { opacity: 0; animation: riseIn 420ms var(--ease) forwards; }
+    .d1 { animation-delay: 40ms; }
+    .d2 { animation-delay: 95ms; }
+    .d3 { animation-delay: 150ms; }
+    .d4 { animation-delay: 205ms; }
+
+    .view-panel { display: none; opacity: 0; transform: translateY(8px); }
+    .view-panel.active { display: block; animation: riseIn 260ms var(--ease) forwards; }
+
+    /* Header & Shared Typography */
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+    .page-date { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--brand); font-weight: 600; margin-bottom: 5px; }
+    .page-title { font-size: 26px; font-weight: 650; letter-spacing: -0.025em; color: var(--ink); }
+    .page-subtitle { font-size: 14px; color: var(--ink-secondary); margin-top: 4px; }
+
+    /* Quick Actions */
+    .quick-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .btn {
+      height: 36px; padding: 0 14px; border-radius: 9px; font-size: 13.5px; font-weight: 550;
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink);
+      box-shadow: var(--shadow-sm); transition: transform 120ms ease, background-color 150ms ease, border-color 150ms ease;
+    }
+    .btn:hover { background: var(--surface-hover); border-color: #b7b2a4; }
+    .btn:active { transform: translateY(1px) scale(0.99); }
+    .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .btn-primary:hover { background: var(--brand-ink); border-color: var(--brand-ink); }
+    .btn-approve { background: var(--green); border-color: var(--green); color: #fff; }
+    .btn-approve:hover { background: #14532d; }
+    .btn-flag { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+    .btn-flag:hover { background: #fecaca; }
+
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px 18px 16px; box-shadow: var(--shadow-sm); text-align: left;
+      transition: transform 180ms var(--ease), border-color 180ms ease, box-shadow 180ms ease;
+      position: relative; overflow: hidden;
+    }
+    .kpi-card.interactive { cursor: pointer; }
+    .kpi-card.interactive:hover { transform: translateY(-2px); border-color: var(--brand); box-shadow: var(--shadow-md); }
+    .kpi-label { font-size: 12.5px; font-weight: 550; color: var(--ink-secondary); display: flex; justify-content: space-between; align-items: center; }
+    .kpi-value {
+      font-family: var(--font-mono); font-size: 29px; font-weight: 650; letter-spacing: -0.03em;
+      color: var(--ink); margin: 10px 0 6px; font-variant-numeric: tabular-nums;
+      display: inline-block; transition: transform 220ms var(--ease), color 200ms ease;
+    }
+    .kpi-meta { font-size: 12.5px; color: var(--ink-muted); display: flex; align-items: center; gap: 6px; }
+    .kpi-meta.urgent { color: var(--amber); font-weight: 550; }
+    .kpi-meta.good { color: var(--green); font-weight: 550; }
+    .meter { height: 4px; background: var(--surface-alt); border-radius: 99px; margin-top: 11px; overflow: hidden; }
+    .meter > span { display: block; height: 100%; background: var(--brand); border-radius: 99px; }
+
+    /* Two-column Home lower grid */
+    .home-split { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .panel-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .panel-title { font-size: 14.5px; font-weight: 650; letter-spacing: -0.01em; }
+    .panel-tag { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); }
+
+    .ann-list { display: flex; flex-direction: column; }
+    .ann-item { padding: 16px 20px; border-bottom: 1px solid var(--border); transition: background-color 150ms ease; }
+    .ann-item:last-child { border-bottom: none; }
+    .ann-item:hover { background: var(--surface-hover); }
+    .ann-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .dept-chip {
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 2px 7px; border-radius: 5px; background: var(--brand-soft); color: var(--brand-ink);
+    }
+    .ann-time { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-muted); margin-left: auto; }
+    .ann-title { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+    .ann-body { font-size: 13.2px; color: var(--ink-secondary); line-height: 1.45; }
+
+    .sched-list { padding: 8px 20px; }
+    .sched-item {
+      display: grid; grid-template-columns: 58px 1fr; gap: 14px; align-items: baseline;
+      padding: 12px 0; border-bottom: 1px dashed var(--border);
+    }
+    .sched-item:last-child { border-bottom: none; }
+    .sched-time { font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; color: var(--brand); font-variant-numeric: tabular-nums; }
+    .sched-title { font-size: 13.8px; font-weight: 600; color: var(--ink); }
+    .sched-loc { font-size: 12.3px; color: var(--ink-muted); margin-top: 2px; }
+
+    /* Approvals Toolbar & Queue */
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tabs { display: inline-flex; background: var(--surface-alt); padding: 4px; border-radius: 10px; border: 1px solid var(--border); gap: 3px; }
+    .tab-btn {
+      padding: 6px 12px; border-radius: 7px; font-size: 13px; font-weight: 550; color: var(--ink-secondary);
+      display: inline-flex; align-items: center; gap: 7px; transition: background-color 160ms ease, color 160ms ease;
+    }
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+    .tab-num { font-family: var(--font-mono); font-size: 11px; padding: 1px 6px; border-radius: 99px; background: rgba(23,25,23,0.06); }
+    .tab-btn.active .tab-num { background: var(--brand-soft); color: var(--brand-ink); font-weight: 650; }
+
+    .search-box { position: relative; flex: 1; max-width: 330px; min-width: 220px; }
+    .search-box svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--ink-muted); pointer-events: none; }
+    .search-input {
+      width: 100%; height: 36px; padding: 0 12px 0 34px; border-radius: 9px;
+      border: 1px solid var(--border-strong); background: var(--surface); font-size: 13.5px;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .search-input::placeholder { color: var(--ink-muted); }
+
+    .req-table { width: 100%; border-collapse: collapse; }
+    .req-row {
+      display: grid; grid-template-columns: 94px 1.2fr 110px 104px 105px 108px;
+      align-items: center; gap: 12px; padding: 15px 20px; border-bottom: 1px solid var(--border);
+      cursor: pointer; transition: background-color 180ms ease, transform 160ms ease; text-align: left; width: 100%;
+    }
+    .req-row:last-child { border-bottom: none; }
+    .req-row:hover { background: var(--surface-hover); }
+    .req-row.flash { background: #eef7f4; }
+    .req-head {
+      font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--ink-muted); background: #faf9f5; cursor: default; padding-top: 11px; padding-bottom: 11px;
+    }
+    .req-head:hover { background: #faf9f5; }
+    .req-id { font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; color: var(--ink-secondary); }
+    .req-main { min-width: 0; }
+    .req-requester { font-size: 14px; font-weight: 600; color: var(--ink); }
+    .req-summary { font-size: 12.8px; color: var(--ink-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .req-cat { font-size: 12.5px; color: var(--ink-secondary); }
+    .req-amt { font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .req-time { font-family: var(--font-mono); font-size: 11.8px; color: var(--ink-muted); }
+
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; width: fit-content;
+      transition: background-color 220ms ease, color 220ms ease, transform 200ms var(--ease);
+    }
+    .status-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .status-Pending { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+    .status-Approved { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+    .status-Flagged { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+
+    .empty-state { padding: 42px 20px; text-align: center; color: var(--ink-muted); font-size: 13.8px; }
+
+    /* People & Hub */
+    .pills-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .pill-btn {
+      height: 33px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 550;
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink-secondary);
+      transition: all 150ms ease;
+    }
+    .pill-btn:hover { border-color: var(--ink-muted); color: var(--ink); }
+    .pill-btn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+    .people-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 30px; }
+    .person-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; text-align: left; cursor: pointer; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; gap: 12px;
+      transition: transform 180ms var(--ease), border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .person-card:hover { transform: translateY(-2px); border-color: var(--brand); box-shadow: var(--shadow-md); }
+    .person-top { display: flex; align-items: center; gap: 12px; }
+    .person-avatar {
+      width: 40px; height: 40px; border-radius: 10px; font-family: var(--font-mono); font-size: 13px; font-weight: 650;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .person-name { font-size: 14.5px; font-weight: 620; color: var(--ink); }
+    .person-role { font-size: 12.5px; color: var(--ink-secondary); }
+    .person-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 10px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-muted);
+    }
+    .avail-tag { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .avail-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .dot-Available { background: #16a34a; }
+    .dot-Focus { background: #d97706; }
+    .dot-OOO { background: #9ca3af; }
+
+    .section-heading { font-size: 15px; font-weight: 650; margin-bottom: 12px; color: var(--ink); display: flex; align-items: center; justify-content: space-between; }
+    .hub-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .hub-tile {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; text-align: left; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      transition: transform 170ms var(--ease), border-color 170ms ease, background-color 170ms ease;
+    }
+    .hub-tile:hover { transform: translateY(-2px); border-color: var(--brand); background: var(--surface-hover); }
+    .hub-tile:active { transform: translateY(0) scale(0.99); }
+    .hub-kicker { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--brand); font-weight: 650; }
+    .hub-title { font-size: 15px; font-weight: 630; color: var(--ink); margin-top: 4px; }
+    .hub-desc { font-size: 13px; color: var(--ink-secondary); }
+    .hub-arrow { font-family: var(--font-mono); font-size: 12px; color: var(--brand); font-weight: 600; }
+
+    /* Shared Slide-over Drawer */
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(20, 22, 20, 0.34); backdrop-filter: blur(2px);
+      opacity: 0; pointer-events: none; transition: opacity 240ms ease; z-index: 40;
+    }
+    .backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed; top: 0; right: 0; width: min(440px, 94vw); height: 100vh;
+      background: var(--surface); border-left: 1px solid var(--border); box-shadow: var(--shadow-drawer);
+      transform: translateX(102%); transition: transform 280ms var(--ease);
+      z-index: 50; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .drawer-kicker { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .close-btn { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; color: var(--ink-secondary); border: 1px solid transparent; }
+    .close-btn:hover { background: var(--surface-alt); border-color: var(--border); color: var(--ink); }
+    .drawer-body { padding: 24px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 18px; }
+    .drawer-title { font-size: 20px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.25; }
+    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #faf9f5; padding: 14px; border-radius: var(--radius); border: 1px solid var(--border); }
+    .meta-cell span { display: block; font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); margin-bottom: 3px; }
+    .meta-cell strong { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+    .drawer-note { font-size: 14px; line-height: 1.55; color: var(--ink-secondary); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .ping-input { width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border-strong); font-size: 13.5px; resize: none; background: #faf9f5; }
+    .drawer-foot { padding: 16px 24px; border-top: 1px solid var(--border); background: #faf9f5; display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+
+    /* Animated Toast Stack */
+    .toast-region { position: fixed; bottom: 22px; right: 24px; z-index: 70; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .toast {
+      pointer-events: auto; min-width: 290px; max-width: 410px;
+      background: #181a18; color: #f7f6f2; border-radius: 11px; padding: 12px 15px;
+      box-shadow: 0 14px 30px -8px rgba(0, 0, 0, 0.28);
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; font-size: 13.2px;
+      opacity: 0; transform: translateY(12px) scale(0.97);
+      transition: opacity 220ms var(--ease), transform 220ms var(--ease);
+    }
+    .toast.visible { opacity: 1; transform: translateY(0) scale(1); }
+    .toast-undo {
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.05em;
+      color: #5eead4; padding: 4px 8px; border-radius: 6px; background: rgba(94, 234, 212, 0.12); flex-shrink: 0;
+    }
+    .toast-undo:hover { background: rgba(94, 234, 212, 0.22); }
+
+    @media (max-width: 960px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; flex-direction: row; align-items: center; flex-wrap: wrap; padding: 12px 18px; gap: 12px; }
+      .brand { border-bottom: none; padding: 0; }
+      .nav-section { margin-top: 0; }
+      .nav-label, .sidebar-footer .hq-pill { display: none; }
+      .nav-list { flex-direction: row; }
+      .nav-indicator { display: none; }
+      .nav-btn[aria-current="page"] { background: var(--surface); box-shadow: var(--shadow-sm); }
+      .sidebar-footer { border-top: none; padding-top: 0; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .home-split, .people-grid, .hub-grid { grid-template-columns: 1fr; }
+      .req-row { grid-template-columns: 84px 1fr 96px 104px; }
+      .req-cat, .req-time { display: none; }
+      .content-wrap, .topbar { padding-left: 20px; padding-right: 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div>
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+            </svg>
+          </div>
+          <div>
+            <span class="brand-name">Meridian</span>
+            <span class="brand-sub">Ops Portal · 180 HQ</span>
+          </div>
+        </div>
+
+        <nav class="nav-section" aria-label="Portal sections">
+          <div class="nav-label">Workspace</div>
+          <div class="nav-list" id="navList">
+            <div class="nav-indicator" id="navIndicator" aria-hidden="true"></div>
+            <button type="button" class="nav-btn" data-view="home" aria-current="page">
+              <span class="nav-btn-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z"/></svg>
+                Home
+              </span>
+            </button>
+            <button type="button" class="nav-btn" data-view="approvals">
+              <span class="nav-btn-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                Approvals
+              </span>
+              <span class="badge-count" id="navPendingBadge">3</span>
+            </button>
+            <button type="button" class="nav-btn" data-view="people">
+              <span class="nav-btn-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                People &amp; Hub
+              </span>
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="hq-pill">
+          <span><i class="live-dot"></i>Austin HQ</span>
+          <span>CT · Systems OK</span>
+        </div>
+        <div class="user-card" aria-label="Logged in user Maya Chen">
+          <div class="avatar">MC</div>
+          <div class="user-meta">
+            <div class="user-name">Maya Chen</div>
+            <div class="user-role">Operations Lead · Austin</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="crumb">
+          <span>Meridian</span><span>/</span><strong id="topbarSection">Daily Pulse</strong>
+        </div>
+        <div class="topbar-right">
+          <span>Thu, Oct 15</span>
+          <span class="kbd-hint" title="Press / to search requests">/ Search</span>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <!-- VIEW 1: HOME -->
+        <section id="view-home" class="view-panel active" aria-labelledby="homeHeading">
+          <div class="page-head stagger d1">
+            <div>
+              <div class="page-date">Thursday, Oct 15</div>
+              <h1 class="page-title" id="homeHeading">Good morning, Maya</h1>
+            </div>
+            <div class="quick-actions">
+              <button type="button" class="btn btn-primary" id="qaReviewBtn">Review Pending</button>
+              <button type="button" class="btn" id="qaPtoBtn">Request Time Off</button>
+              <button type="button" class="btn" id="qaRoomBtn">Book Meeting Room</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid stagger d2" id="kpiGrid"></div>
+
+          <div class="home-split stagger d3">
+            <div class="panel">
+              <div class="panel-head">
+                <h2 class="panel-title">Company Announcements</h2>
+                <span class="panel-tag">3 active</span>
+              </div>
+              <div class="ann-list" id="annList"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2 class="panel-title">Today’s Schedule</h2>
+                <span class="panel-tag">Austin · CT</span>
+              </div>
+              <div class="sched-list" id="schedList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: APPROVALS -->
+        <section id="view-approvals" class="view-panel" aria-labelledby="approvalsHeading">
+          <div class="page-head">
+            <div>
+              <div class="page-date">Operations Sign-Off</div>
+              <h1 class="page-title" id="approvalsHeading">Approvals Queue</h1>
+              <p class="page-subtitle">Select any request to inspect budget context, approve, or flag for follow-up.</p>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="tabs" id="approvalTabs" role="tablist" aria-label="Filter requests by status"></div>
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="reqSearch" class="search-input" placeholder="Filter ID, requester, category, summary…" aria-label="Filter requests" />
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="req-row req-head" aria-hidden="true">
+              <span>ID</span><span>Requester &amp; Summary</span><span>Category</span><span>Amount</span><span>Submitted</span><span>Status</span>
+            </div>
+            <div id="reqList" role="list"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: PEOPLE & HUB -->
+        <section id="view-people" class="view-panel" aria-labelledby="peopleHeading">
+          <div class="page-head">
+            <div>
+              <div class="page-date">Directory &amp; Workplace</div>
+              <h1 class="page-title" id="peopleHeading">People &amp; Hub</h1>
+              <p class="page-subtitle">Reach cross-functional leads across time zones or launch a workplace request.</p>
+            </div>
+          </div>
+
+          <div class="pills-bar" id="deptPills" role="tablist" aria-label="Filter team by department"></div>
+          <div class="people-grid" id="peopleGrid"></div>
+
+          <div class="section-heading">
+            <span>Self-Service Requests</span>
+            <span class="panel-tag">SLA &lt; 4 hrs</span>
+          </div>
+          <div class="hub-grid" id="hubGrid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Shared Detail Drawer -->
+  <div class="backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="detailDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+    <div class="drawer-head">
+      <span class="drawer-kicker" id="drawerKicker">Detail</span>
+      <button type="button" class="close-btn" id="drawerClose" aria-label="Close detail panel">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-foot" id="drawerFoot"></div>
+  </aside>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <script>
+    const state = {
+      view: 'home',
+      reqFilter: 'All',
+      reqQuery: '',
+      deptFilter: 'All',
+      flashId: null,
+      lastTrigger: null,
+      announcements: [
+        { title: 'Q4 Benefits Open Enrollment', dept: 'HR', time: '2h ago', body: 'Review medical and dental selections before Friday, Oct 23.' },
+        { title: 'Austin Office Wi-Fi Maintenance', dept: 'IT', time: 'Yesterday', body: 'Brief 15-minute reset scheduled Saturday at 6:00 AM CT.' },
+        { title: 'New Client Onboarding Playbook v2', dept: 'Ops', time: 'Oct 13', body: 'Updated checklist and handoff templates now live in Hub.' }
+      ],
+      schedule: [
+        { time: '09:30', title: 'Ops Daily Standup', loc: 'Room B / Zoom' },
+        { time: '11:00', title: 'Vendor Budget Review', loc: 'Finance' },
+        { time: '14:00', title: 'New Hire Orientation', loc: 'Floor 3' },
+        { time: '16:15', title: 'Weekly Systems Check', loc: 'IT Lead' }
+      ],
+      requests: [
+        { id: 'REQ-204', requester: 'Devon Brooks', category: 'Software', amount: '$1,440/yr', time: 'Today 09:10', status: 'Pending', summary: 'Annual Figma seats for 3 new product designers.', costCenter: 'DES-410 · Product Tooling' },
+        { id: 'REQ-203', requester: 'Priya Nair', category: 'Travel', amount: '$680', time: 'Today 08:25', status: 'Pending', summary: 'Client site visit flight and hotel in Denver (Oct 21–22).', costCenter: 'OPS-205 · Field Accounts' },
+        { id: 'REQ-202', requester: 'Samir Patel', category: 'Equipment', amount: '$2,150', time: 'Yesterday', status: 'Pending', summary: 'Replacement workstation laptop for field coordinator.', costCenter: 'ENG-118 · Core Hardware' },
+        { id: 'REQ-201', requester: 'Hannah Ortiz', category: 'Time Off', amount: '3 days', time: 'Oct 13', status: 'Approved', summary: 'PTO request for Nov 4–6; backup coverage confirmed.', costCenter: 'OPS-102 · People Ops' },
+        { id: 'REQ-200', requester: 'Lucas Meyer', category: 'Vendor', amount: '$4,800', time: 'Oct 12', status: 'Flagged', summary: 'Unbudgeted courier surcharge; needs finance code before payout.', costCenter: 'FIN-301 · Logistics' }
+      ],
+      people: [
+        { id: 'p1', name: 'Devon Brooks', role: 'Design Lead', dept: 'Design', tz: 'CT', status: 'Available', email: 'devon@meridian.internal', palette: ['#e0f2fe', '#075985'] },
+        { id: 'p2', name: 'Priya Nair', role: 'Account Director', dept: 'Operations', tz: 'MT', status: 'In Focus', email: 'priya@meridian.internal', palette: ['#fef3c7', '#92400e'] },
+        { id: 'p3', name: 'Samir Patel', role: 'Systems Engineer', dept: 'Engineering', tz: 'ET', status: 'Available', email: 'samir@meridian.internal', palette: ['#dcfce7', '#166534'] },
+        { id: 'p4', name: 'Hannah Ortiz', role: 'People Partner', dept: 'Operations', tz: 'CT', status: 'OOO', email: 'hannah@meridian.internal', palette: ['#f3e8ff', '#6b21a8'] },
+        { id: 'p5', name: 'Lucas Meyer', role: 'FP&A Manager', dept: 'Finance', tz: 'ET', status: 'Available', email: 'lucas@meridian.internal', palette: ['#e6f2f0', '#115e59'] },
+        { id: 'p6', name: 'Tessa Kim', role: 'Frontend Engineer', dept: 'Engineering', tz: 'PT', status: 'In Focus', email: 'tessa@meridian.internal', palette: ['#ffe4e6', '#9f1239'] }
+      ],
+      hubTiles: [
+        { kicker: 'IT Service Desk', title: 'Submit IT Ticket', desc: 'Hardware, VPN, or access help', toast: 'IT ticket intake opened · Routed to Austin & remote desk' },
+        { kicker: 'Finance & Payroll', title: 'Expense Reimbursement', desc: 'Upload receipts for payroll', toast: 'Expense reimbursement draft started for Oct 30 payroll cycle' },
+        { kicker: 'Workplace Ops', title: 'Reserve Desk / Room', desc: 'Austin & Denver offices', toast: 'Floorplan booking ready for Austin HQ & Denver hub' }
+      ]
+    };
+
+    const $ = (sel) => document.querySelector(sel);
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const initials = (name) => name.split(' ').map((n) => n[0]).join('');
+
+    function pendingMetrics() {
+      const pending = state.requests.filter((r) => r.status === 'Pending');
+      const dueToday = pending.filter((r) => r.time.startsWith('Today')).length;
+      return { count: pending.length, sub: pending.length === 0 ? 'All caught up' : `${dueToday} due today` };
+    }
+
+    function pulseElement(el) {
+      if (!el) return;
+      el.classList.remove('pop');
+      void el.offsetWidth;
+      el.classList.add('pop');
+      setTimeout(() => el.classList.remove('pop'), 230);
+    }
+
+    function updateNavIndicator() {
+      const activeBtn = document.querySelector(`.nav-btn[data-view="${state.view}"]`);
+      const ind = $('#navIndicator');
+      if (activeBtn && ind) {
+        ind.style.transform = `translateY(${activeBtn.offsetTop}px)`;
+        ind.style.height = `${activeBtn.offsetHeight}px`;
+      }
+    }
+
+    function switchView(view, opts = {}) {
+      state.view = view;
+      if (opts.reqFilter) state.reqFilter = opts.reqFilter;
+      const titles = { home: 'Daily Pulse', approvals: 'Approvals Queue', people: 'People & Hub' };
+      $('#topbarSection').textContent = titles[view];
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        if (btn.dataset.view === view) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
+      });
+      updateNavIndicator();
+
+      document.querySelectorAll('.view-panel').forEach((panel) => {
+        panel.classList.toggle('active', panel.id === `view-${view}`);
+      });
+      if (view === 'approvals') renderApprovals();
+    }
+
+    function renderHomeStatic() {
+      $('#annList').innerHTML = state.announcements.map((a) => `
+        <article class="ann-item">
+          <div class="ann-top">
+            <span class="dept-chip">${esc(a.dept)}</span>
+            <span class="ann-time">${esc(a.time)}</span>
+          </div>
+          <h3 class="ann-title">${esc(a.title)}</h3>
+          <p class="ann-body">${esc(a.body)}</p>
+        </article>
+      `).join('');
+
+      $('#schedList').innerHTML = state.schedule.map((s) => `
+        <div class="sched-item">
+          <span class="sched-time">${esc(s.time)}</span>
+          <div>
+            <div class="sched-title">${esc(s.title)}</div>
+            <div class="sched-loc">${esc(s.loc)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderKPIs(animatePending = false) {
+      const pm = pendingMetrics();
+      const badge = $('#navPendingBadge');
+      badge.textContent = pm.count;
+      badge.classList.toggle('zero', pm.count === 0);
+      if (animatePending) pulseElement(badge);
+
+      const cards = [
+        { id: 'kpiPending', label: 'Pending Approvals', value: pm.count, meta: pm.sub, tone: pm.count > 0 ? 'urgent' : 'good', action: true },
+        { id: 'kpiAvail', label: 'Team Availability', value: '84%', meta: '151 of 180 active', meter: 84 },
+        { id: 'kpiTickets', label: 'Open IT Tickets', value: '7', meta: '-3 vs. last week', tone: 'good' },
+        { id: 'kpiGoals', label: 'Q4 Goal Progress', value: '68%', meta: 'On track', meter: 68 }
+      ];
+
+      $('#kpiGrid').innerHTML = cards.map((c) => `
+        <${c.action ? 'button type="button"' : 'div'} class="kpi-card ${c.action ? 'interactive' : ''}" id="${c.id}">
+          <div class="kpi-label"><span>${esc(c.label)}</span>${c.action ? '<span aria-hidden="true">→</span>' : ''}</div>
+          <div class="kpi-value" id="${c.id}Val">${esc(c.value)}</div>
+          <div class="kpi-meta ${c.tone || ''}">${esc(c.meta)}</div>
+          ${c.meter ? `<div class="meter"><span style="width:${c.meter}%"></span></div>` : ''}
+        </${c.action ? 'button' : 'div'}>
+      `).join('');
+
+      $('#kpiPending').addEventListener('click', () => switchView('approvals', { reqFilter: 'Pending' }));
+      if (animatePending) pulseElement($('#kpiPendingVal'));
+    }
+
+    function renderApprovals() {
+      const statuses = ['All', 'Pending', 'Approved', 'Flagged'];
+      const counts = { All: state.requests.length, Pending: 0, Approved: 0, Flagged: 0 };
+      state.requests.forEach((r) => { counts[r.status]++; });
+
+      $('#approvalTabs').innerHTML = statuses.map((st) => `
+        <button type="button" role="tab" aria-selected="${state.reqFilter === st}" class="tab-btn ${state.reqFilter === st ? 'active' : ''}" data-status="${st}">
+          ${st}<span class="tab-num">${counts[st]}</span>
+        </button>
+      `).join('');
+
+      const q = state.reqQuery.trim().toLowerCase();
+      const filtered = state.requests.filter((r) => {
+        const statusOk = state.reqFilter === 'All' || r.status === state.reqFilter;
+        const queryOk = !q || [r.id, r.requester, r.category, r.summary].some((v) => v.toLowerCase().includes(q));
+        return statusOk && queryOk;
+      });
+
+      $('#reqList').innerHTML = filtered.length ? filtered.map((r) => `
+        <button type="button" role="listitem" class="req-row ${state.flashId === r.id ? 'flash' : ''}" data-req-id="${r.id}">
+          <span class="req-id">${esc(r.id)}</span>
+          <span class="req-main">
+            <span class="req-requester" style="display:block">${esc(r.requester)}</span>
+            <span class="req-summary" style="display:block">${esc(r.summary)}</span>
+          </span>
+          <span class="req-cat">${esc(r.category)}</span>
+          <span class="req-amt">${esc(r.amount)}</span>
+          <span class="req-time">${esc(r.time)}</span>
+          <span class="status-pill status-${r.status}">${r.status}</span>
+        </button>
+      `).join('') : `<div class="empty-state">No matching requests in this view.</div>`;
+    }
+
+    function renderPeopleHub() {
+      const depts = ['All', 'Operations', 'Engineering', 'Design', 'Finance'];
+      $('#deptPills').innerHTML = depts.map((d) => `
+        <button type="button" role="tab" aria-selected="${state.deptFilter === d}" class="pill-btn ${state.deptFilter === d ? 'active' : ''}" data-dept="${d}">${d}</button>
+      `).join('');
+
+      const list = state.people.filter((p) => state.deptFilter === 'All' || p.dept === state.deptFilter);
+      $('#peopleGrid').innerHTML = list.map((p) => {
+        const dotKey = p.status === 'In Focus' ? 'Focus' : p.status;
+        return `
+          <button type="button" class="person-card" data-person-id="${p.id}">
+            <div class="person-top">
+              <div class="person-avatar" style="background:${p.palette[0]};color:${p.palette[1]}">${initials(p.name)}</div>
+              <div>
+                <div class="person-name">${esc(p.name)}</div>
+                <div class="person-role">${esc(p.role)} · ${esc(p.dept)}</div>
+              </div>
+            </div>
+            <div class="person-foot">
+              <span class="avail-tag"><i class="avail-dot dot-${dotKey}"></i>${esc(p.status)}</span>
+              <span>${esc(p.tz)} Zone</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      $('#hubGrid').innerHTML = state.hubTiles.map((t, idx) => `
+        <button type="button" class="hub-tile" data-hub-idx="${idx}">
+          <div>
+            <div class="hub-kicker">${esc(t.kicker)}</div>
+            <div class="hub-title">${esc(t.title)}</div>
+            <p class="hub-desc">${esc(t.desc)}</p>
+          </div>
+          <span class="hub-arrow">Launch request →</span>
+        </button>
+      `).join('');
+    }
+
+    function showToast(message, undoFn = null) {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.innerHTML = `<span>${esc(message)}</span>${undoFn ? '<button type="button" class="toast-undo">Undo</button>' : ''}`;
+      $('#toastRegion').appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add('visible'));
+
+      let closed = false;
+      const dismiss = () => {
+        if (closed) return;
+        closed = true;
+        toast.classList.remove('visible');
+        setTimeout(() => toast.remove(), 230);
+      };
+
+      if (undoFn) {
+        toast.querySelector('.toast-undo').addEventListener('click', () => {
+          undoFn();
+          dismiss();
+        });
+      }
+      setTimeout(dismiss, 4400);
+    }
+
+    function openDrawer({ kicker, bodyHtml, footHtml, trigger }) {
+      state.lastTrigger = trigger || document.activeElement;
+      $('#drawerKicker').textContent = kicker;
+      $('#drawerBody').innerHTML = bodyHtml;
+      $('#drawerFoot').innerHTML = footHtml;
+      $('#drawerBackdrop').classList.add('open');
+      const drawer = $('#detailDrawer');
+      drawer.classList.add('open');
+      drawer.setAttribute('aria-hidden', 'false');
+      setTimeout(() => $('#drawerClose').focus(), 40);
+    }
+
+    function closeDrawer() {
+      const drawer = $('#detailDrawer');
+      if (!drawer.classList.contains('open')) return;
+      drawer.classList.remove('open');
+      drawer.setAttribute('aria-hidden', 'true');
+      $('#drawerBackdrop').classList.remove('open');
+      if (state.lastTrigger && typeof state.lastTrigger.focus === 'function') state.lastTrigger.focus();
+    }
+
+    function updateRequestStatus(reqId, nextStatus) {
+      const item = state.requests.find((r) => r.id === reqId);
+      if (!item) return;
+      const prevStatus = item.status;
+      item.status = nextStatus;
+      state.flashId = reqId;
+      renderKPIs(true);
+      renderApprovals();
+      closeDrawer();
+      setTimeout(() => { state.flashId = null; renderApprovals(); }, 850);
+
+      showToast(`${item.id} (${item.requester}) marked ${nextStatus}`, () => {
+        item.status = prevStatus;
+        state.flashId = reqId;
+        renderKPIs(true);
+        renderApprovals();
+        showToast(`Reverted ${item.id} to ${prevStatus}`);
+        setTimeout(() => { state.flashId = null; renderApprovals(); }, 700);
+      });
+    }
+
+    function openRequestDrawer(reqId, trigger) {
+      const r = state.requests.find((x) => x.id === reqId);
+      if (!r) return;
+      openDrawer({
+        kicker: `${r.id} · Request Review`,
+        trigger,
+        bodyHtml: `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+            <span class="status-pill status-${r.status}">${r.status}</span>
+            <span class="req-amt" style="font-size:18px">${esc(r.amount)}</span>
+          </div>
+          <h2 class="drawer-title" id="drawerTitle">${esc(r.summary)}</h2>
+          <div class="meta-grid">
+            <div class="meta-cell"><span>Requester</span><strong>${esc(r.requester)}</strong></div>
+            <div class="meta-cell"><span>Category</span><strong>${esc(r.category)}</strong></div>
+            <div class="meta-cell"><span>Submitted</span><strong>${esc(r.time)}</strong></div>
+            <div class="meta-cell"><span>Cost Center</span><strong>${esc(r.costCenter)}</strong></div>
+          </div>
+          <div class="drawer-note">
+            Routed to <strong>Maya Chen</strong> (Operations Lead, Austin) under Q4 department signing authority. Approving releases budget authorization immediately; flagging notifies Finance &amp; requester.
+          </div>
+        `,
+        footHtml: `
+          <button type="button" class="btn btn-flag" id="drawerFlagBtn">Flag Request</button>
+          <button type="button" class="btn btn-approve" id="drawerApproveBtn">Approve Request</button>
+        `
+      });
+      $('#drawerApproveBtn').addEventListener('click', () => updateRequestStatus(r.id, 'Approved'));
+      $('#drawerFlagBtn').addEventListener('click', () => updateRequestStatus(r.id, 'Flagged'));
+    }
+
+    function openPersonDrawer(personId, trigger) {
+      const p = state.people.find((x) => x.id === personId);
+      if (!p) return;
+      const dotKey = p.status === 'In Focus' ? 'Focus' : p.status;
+      openDrawer({
+        kicker: `${p.dept} · Team Directory`,
+        trigger,
+        bodyHtml: `
+          <div style="display:flex;align-items:center;gap:14px">
+            <div class="person-avatar" style="width:52px;height:52px;font-size:16px;background:${p.palette[0]};color:${p.palette[1]}">${initials(p.name)}</div>
+            <div>
+              <h2 class="drawer-title" id="drawerTitle">${esc(p.name)}</h2>
+              <div style="font-size:13.5px;color:var(--ink-secondary);margin-top:2px">${esc(p.role)}</div>
+            </div>
+          </div>
+          <div class="meta-grid">
+            <div class="meta-cell"><span>Department</span><strong>${esc(p.dept)}</strong></div>
+            <div class="meta-cell"><span>Time Zone</span><strong>${esc(p.tz)}</strong></div>
+            <div class="meta-cell"><span>Status</span><strong class="avail-tag"><i class="avail-dot dot-${dotKey}"></i>${esc(p.status)}</strong></div>
+            <div class="meta-cell"><span>Email</span><strong style="font-family:var(--font-mono);font-size:12px">${esc(p.email)}</strong></div>
+          </div>
+          <div>
+            <label for="pingMsg" style="display:block;font-size:12.5px;font-weight:600;color:var(--ink-secondary);margin-bottom:6px">Quick Ping Note</label>
+            <textarea id="pingMsg" class="ping-input" rows="3" placeholder="Hey ${esc(p.name.split(' ')[0])}, quick sync on today's ops queue?"></textarea>
+          </div>
+        `,
+        footHtml: `
+          <button type="button" class="btn" id="drawerCancelBtn">Cancel</button>
+          <button type="button" class="btn btn-primary" id="drawerPingBtn">Send Quick Ping</button>
+        `
+      });
+      $('#drawerCancelBtn').addEventListener('click', closeDrawer);
+      $('#drawerPingBtn').addEventListener('click', () => {
+        const custom = $('#pingMsg').value.trim();
+        closeDrawer();
+        showToast(custom ? `Ping sent to ${p.name}: "${custom.slice(0, 42)}"` : `Quick ping delivered to ${p.name} (${p.email})`);
+      });
+    }
+
+    // Event Wiring
+    $('#navList').addEventListener('click', (e) => {
+      const btn = e.target.closest('.nav-btn');
+      if (btn) switchView(btn.dataset.view);
+    });
+    window.addEventListener('resize', updateNavIndicator);
+
+    $('#qaReviewBtn').addEventListener('click', () => switchView('approvals', { reqFilter: 'Pending' }));
+    $('#qaPtoBtn').addEventListener('click', () => showToast('Time-off request form opened · Routed to People Ops'));
+    $('#qaRoomBtn').addEventListener('click', () => showToast('Austin Floor 2 · Room B held for next 30m slot'));
+
+    $('#approvalTabs').addEventListener('click', (e) => {
+      const tab = e.target.closest('.tab-btn');
+      if (!tab) return;
+      state.reqFilter = tab.dataset.status;
+      renderApprovals();
+    });
+
+    $('#reqSearch').addEventListener('input', (e) => {
+      state.reqQuery = e.target.value;
+      renderApprovals();
+    });
+
+    $('#reqList').addEventListener('click', (e) => {
+      const row = e.target.closest('.req-row[data-req-id]');
+      if (row) openRequestDrawer(row.dataset.reqId, row);
+    });
+
+    $('#deptPills').addEventListener('click', (e) => {
+      const pill = e.target.closest('.pill-btn');
+      if (!pill) return;
+      state.deptFilter = pill.dataset.dept;
+      renderPeopleHub();
+    });
+
+    $('#peopleGrid').addEventListener('click', (e) => {
+      const card = e.target.closest('.person-card');
+      if (card) openPersonDrawer(card.dataset.personId, card);
+    });
+
+    $('#hubGrid').addEventListener('click', (e) => {
+      const tile = e.target.closest('.hub-tile');
+      if (tile) showToast(state.hubTiles[Number(tile.dataset.hubIdx)].toast);
+    });
+
+    $('#drawerClose').addEventListener('click', closeDrawer);
+    $('#drawerBackdrop').addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDrawer();
+      if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        switchView('approvals');
+        $('#reqSearch').focus();
+      }
+    });
+
+    // Initial Paint
+    renderHomeStatic();
+    renderKPIs(false);
+    renderApprovals();
+    renderPeopleHub();
+    requestAnimationFrame(updateNavIndicator);
+  </script>
+</body>
+</html>
