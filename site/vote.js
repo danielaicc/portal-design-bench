@@ -92,7 +92,7 @@
     if (!list.includes(ui.cur)) ui.cur = list[0];
     if (ui.pins === null) ui.pins = list.slice(0, Math.min(defaultBatch(), list.length));
     else {
-      ui.pins = ui.pins.filter(id => list.includes(id));
+      ui.pins = ui.pins.filter(id => list.includes(id)).slice(0, maxPins());
       if (!ui.pins.length && !allowEmptyPins) ui.pins = list.slice(0, Math.min(defaultBatch(), list.length));
     }
   };
@@ -267,8 +267,13 @@
     });
     note.addEventListener('input', () => {
       if (ui.revealed) return;
-      rec(id).note = note.value.slice(0, Bench.NOTE_MAX);
-      save();
+      const text = note.value.slice(0, Bench.NOTE_MAX);
+      if (ballot.scores[id] || text) {
+        const r = rec(id);
+        r.note = text;
+        if (criteria.every(x => !r[x.id]) && !r.note) delete ballot.scores[id];
+        save();
+      }
     });
     note.addEventListener('blur', () => {
       if (ui.revealed) return;
@@ -650,7 +655,8 @@
           attrs: { 'aria-label': `Comment after reveal for Design ${labelOf(id)}` },
         });
         after.addEventListener('input', () => {
-          ballot.notes[id] = after.value.slice(0, Bench.NOTE_MAX);
+          const text = after.value.slice(0, Bench.NOTE_MAX);
+          if (text) ballot.notes[id] = text; else delete ballot.notes[id];
           save();
           updateBallotOutputs();
         });
@@ -675,6 +681,17 @@
     );
   }
 
+  function clearResults() {
+    $('#res-title').textContent = 'Results, still blind';
+    $('#res-sub').textContent = '';
+    $('#res-reveal').hidden = false;
+    $('#name').value = '';
+    $('#res-matrix').replaceChildren();
+    $('#res-picks').replaceChildren();
+    $('#res-table').replaceChildren();
+    updateBallotOutputs();
+  }
+
   function renderResults() {
     const ids = resultIds();
     const partials = ids.filter(partial).length;
@@ -687,7 +704,11 @@
       const agreed = clear.filter(p => byId.get(p.better).score.overall > byId.get(p.than).score.overall).length;
       if (clear.length) sub += ` Your head-to-head pick also has the higher score so far in ${agreed} of ${clear.length} ${clear.length === 1 ? 'pair' : 'pairs'}.`;
     }
-    if (partials) sub += ` (${partials} ${partials === 1 ? 'design has' : 'designs have'} partial scores and won’t be sent until all ${criteria.length} criteria are rated.)`;
+    if (partials) {
+      sub += ui.revealed
+        ? ` (${partials} ${partials === 1 ? 'design has' : 'designs have'} partial scores and won’t be included because blind scores are locked.)`
+        : ` (${partials} ${partials === 1 ? 'design has' : 'designs have'} partial scores and won’t be sent until all ${criteria.length} criteria are rated.)`;
+    }
     $('#res-sub').textContent = sub;
     $('#res-reveal').hidden = ui.revealed;
     $('#name').value = ballot.name;
@@ -764,6 +785,11 @@
     $('#pairs').hidden = !isPairs;
     $('#results').hidden = !isResults;
 
+    // Tear down inactive mode iframes (and stale unrevealed results DOM) so hidden frames don't keep running or leaking
+    if (!isStage) $('#stage').replaceChildren();
+    if (!isPairs) { Site.clear($('#stage-a')); Site.clear($('#stage-b')); }
+    if (!isResults && !ui.revealed) clearResults();
+
     if (isStage) {
       const ids = isFocus ? (ui.cur ? [ui.cur] : []) : ui.pins;
       if (!ids.length) renderEmptyStage();
@@ -829,6 +855,7 @@
     rebuildIndex();
     ensureSelections(false);
     pairSession = 0;
+    clearResults();
     save();
     draw();
     hint('Browser votes deleted');

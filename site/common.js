@@ -33,15 +33,22 @@ window.Site = (() => {
 
   const wants = new WeakMap();
 
+  /** Stops showing a design inside a box and cancels any pending load for it. */
+  function clear(box) {
+    wants.delete(box);
+    sizes.unobserve(box);
+    box.replaceChildren();
+  }
+
   /** Loads a design and runs it, unless the box is wanted for another one by then. */
   async function show(box, id, title) {
     wants.set(box, id);
     box.replaceChildren();
     try {
       const html = await load(id);
-      if (wants.get(box) === id) run(box, html, title);
+      if (wants.get(box) === id && box.isConnected) run(box, html, title);
     } catch {
-      if (wants.get(box) !== id) return;
+      if (wants.get(box) !== id || !box.isConnected) return;
       const p = document.createElement('p');
       p.textContent = 'This design didn’t load. Check your connection and reload the page.';
       box.replaceChildren(p);
@@ -97,5 +104,5 @@ window.Site = (() => {
     if (button && group.scrollWidth > group.clientWidth) button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   };
 
-  return { load, run, show, issueLink, LINK_MAX, press };
+  return { load, run, show, clear, issueLink, LINK_MAX, press };
 })();
