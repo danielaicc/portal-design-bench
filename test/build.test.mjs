@@ -95,6 +95,41 @@ test('a released prompt can’t change quietly', () => {
   assert.match(loadBench(root).problems.join(), /released prompt changed/);
 });
 
+test('voting page supports multi-design blind review safely without leaks or inline handlers', () => {
+  const html = read(next, 'vote.html'), voteJs = read(next, 'vote.js'), commonJs = read(next, 'common.js');
+  // Modes, viewport controls, filter toggle, batch nav, smoke-test <dialog>, and ballot export controls
+  for (const needle of [
+    'data-mode="compare"', 'data-mode="focus"', 'data-mode="pairs"', 'data-mode="results"',
+    'data-vp="1366"', 'data-vp="1024"', 'data-vp="390"',
+    'data-filter="unscored"', 'data-filter="all"',
+    'id="prev"', 'id="next"', 'id="replay"', 'id="reveal"', 'id="rail"', 'id="stage"', 'id="pairs"', 'id="results"',
+    'id="smoke" command="show-modal" commandfor="smoke-dlg"',
+    '<dialog class="v-dlg" id="smoke-dlg" closedby="any" aria-labelledby="smoke-title">',
+    '<form method="dialog">', 'id="copy-md"', 'command="--copy" commandfor="text"', 'data-send', 'id="reset"',
+  ]) assert.ok(html.includes(needle), `vote.html missing ${needle}`);
+
+  // Native <dialog> hygiene (no redundant role/aria-modal) and CSP / zero inline event handlers
+  assert.ok(!/role="dialog"|aria-modal/i.test(html), 'native modal dialog should not duplicate role or aria-modal');
+  assert.match(html, /Content-Security-Policy" content="default-src 'none'[^"]*frame-src about:[^"]*form-action https:\/\/github\.com"/);
+  assert.ok(!/\son[a-z]+\s*=/i.test(html), 'vote.html must not contain inline event handlers');
+
+  // Zero static leak of design IDs or model names in vote.html
+  for (const d of loadBench(root).designs) {
+    assert.ok(!html.includes(d.id), `vote.html leaked design id ${d.id}`);
+    assert.ok(!html.includes(d.model), `vote.html leaked model ${d.model}`);
+  }
+
+  // Strict sandbox enforcement & zero raw HTML links or DOM ID leaks in client scripts
+  assert.ok(voteJs.includes('Bench.SANDBOX') && voteJs.includes('Bench.startDesign'));
+  assert.ok(!/allow-same-origin|allow-forms|dataset\.wants/.test(voteJs + '\n' + commonJs), 'scripts must not weaken sandbox or leak design IDs in dataset.wants');
+  assert.ok(!/window\.open\([^)]*designs\//.test(voteJs), 'vote.js must not open raw design HTML in tabs');
+
+  // Every built browser script parses cleanly as valid JS
+  for (const f of files(next).filter(name => name.endsWith('.js') && !name.startsWith('designs/'))) {
+    assert.doesNotThrow(() => new Function(read(next, f)), `${f} syntax check`);
+  }
+});
+
 test('nothing points at someone’s own computer', () => {
   const own = /\/Users\/[a-z]|\/home\/[a-z]+\/|file:\/\/\/|C:\\Users/;
   for (const f of files(ROOT)) if (/\.(html|m?js|json|md|txt|css|yml|svg)$/.test(f) && !/^(node_modules|dist|\.git|designs|reviews|test)\b/.test(f)) assert.ok(!own.test(read(ROOT, f)), f);

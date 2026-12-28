@@ -31,15 +31,17 @@ window.Site = (() => {
     Bench.startDesign(frame, html);
   }
 
+  const wants = new WeakMap();
+
   /** Loads a design and runs it, unless the box is wanted for another one by then. */
   async function show(box, id, title) {
-    box.dataset.wants = id;
+    wants.set(box, id);
     box.replaceChildren();
     try {
       const html = await load(id);
-      if (box.dataset.wants === id) run(box, html, title);
+      if (wants.get(box) === id) run(box, html, title);
     } catch {
-      if (box.dataset.wants !== id) return;
+      if (wants.get(box) !== id) return;
       const p = document.createElement('p');
       p.textContent = 'This design didn’t load. Check your connection and reload the page.';
       box.replaceChildren(p);
