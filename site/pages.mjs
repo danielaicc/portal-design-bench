@@ -149,7 +149,7 @@ ${study ? `
 ` : ''}
 <section class="sec wrap two">
 <div><h2>Take part</h2>
-<dl class="ways"><div><dt><a href="vote.html">Vote</a></dt><dd>Compare two designs, or score them one by one. Names stay hidden until you finish.</dd></div>
+<dl class="ways"><div><dt><a href="vote.html">Vote</a></dt><dd>Compare up to four designs side by side, review one at a time, or pick head-to-head. Names stay hidden until you reveal.</dd></div>
 <div><dt><a href="add.html">Add a design</a></dt><dd>Run the prompt in any AI tool and send in the HTML it makes.</dd></div>
 <div><dt><a href="prompt.html">Improve the prompt</a></dt><dd>It has versions, so a tweak can be tested against the one before it.</dd></div></dl></div>
 <div><h2>What’s new</h2><ol class="news">${news.map(n => `<li><time datetime="${esc(n.date)}">${day(n.date).replace(/, \d{4}$/, '')}</time><span>${n.html}</span></li>`).join('')}</ol></div>
@@ -193,46 +193,75 @@ ${d.said.length ? `<ul class="said">${d.said.map(n => `<li><q>${esc(n.text)}</q>
 
 export const vote = site => page(site, {
   title: `Vote · ${site.title}`, path: 'vote.html', current: 'vote.html', kind: 'voting', footer: false,
-  description: 'Two live designs, no names. Pick the better one and see who made them at the end.',
+  description: 'Compare and score live designs side by side without names, then reveal who made them and send your votes.',
   scripts: ['data.js', 'bench.js', 'common.js', 'vote.js'],
-  body: `<div class="wrap">
-<noscript><p class="lead">Voting needs JavaScript. You can still <a href="index.html">look at every design</a>.</p></noscript>
+  body: `<noscript><p class="wrap lead">Voting needs JavaScript. You can still <a href="index.html">look at every design</a>.</p></noscript>
 <p class="sr" role="status" id="said"></p>
-<div id="booth" hidden>
-<div class="v-head"><div><h1 id="ask" tabindex="-1"></h1><p id="how"></p></div>
-<div class="v-tools"><p class="v-step" id="step"></p><div class="pick" id="mode" role="group" aria-label="Way of voting"><button type="button" data-mode="pairs" aria-pressed="true">Compare</button><button type="button" data-mode="score" aria-pressed="false">Score</button></div></div></div>
+<div class="v-app" id="booth" hidden>
+<div class="v-bar" role="toolbar" aria-label="Review controls">
+<h1 class="v-title" id="ask" tabindex="-1">Blind review</h1>
+<div class="pick v-pick" id="modes" role="group" aria-label="Review mode"><button type="button" data-mode="compare" aria-pressed="true">Compare</button><button type="button" data-mode="focus" aria-pressed="false">One at a time</button><button type="button" data-mode="pairs" aria-pressed="false">Head-to-head</button><button type="button" data-mode="results" aria-pressed="false">Results</button></div>
+<div class="pick v-pick" id="vps" role="group" aria-label="Viewport size"><button type="button" data-vp="1366" aria-pressed="true">Desktop 1366</button><button type="button" data-vp="1024" aria-pressed="false">Laptop 1024</button><button type="button" data-vp="390" aria-pressed="false">Mobile 390</button></div>
+<div class="v-grp"><button class="v-btn" type="button" id="prev">Prev batch</button><button class="v-btn" type="button" id="next">Next batch</button><button class="v-btn" type="button" id="replay">Replay entrance</button></div>
+<div class="v-grp v-push"><button class="v-btn" type="button" id="smoke" command="show-modal" commandfor="smoke-dlg">Smoke test</button><button class="v-btn v-primary" type="button" id="reveal">Reveal &amp; send</button></div>
+</div>
 
-<section id="pairs" aria-labelledby="ask" hidden>
+<div class="v-rail" id="rail-bar">
+<div class="pick v-pick v-filter" id="filter" role="group" aria-label="Filter designs"><button type="button" data-filter="unscored" aria-pressed="true">Unscored only</button><button type="button" data-filter="all" aria-pressed="false">All</button></div>
+<nav class="v-nums" aria-label="Blind designs"><span id="rail" class="v-grp"></span></nav>
+<span class="v-hint" id="hint" role="status"></span>
+</div>
+
+<div class="v-body" id="v-body">
+<section id="stage" class="v-stage" aria-label="Designs under review"></section>
+
+<section id="pairs" class="wrap v-pairs-wrap" aria-labelledby="pairs-ask" hidden>
+<div class="v-head"><div><h2 id="pairs-ask" tabindex="-1">Which one is better?</h2><p id="how"></p></div>
+<div class="v-tools"><p class="v-step" id="step"></p><button class="v-btn" type="button" id="pairs-done" hidden>See results</button></div></div>
+<p class="v-locked-msg" id="pairs-locked" hidden>Models are already revealed in this browser. Open Results to send your votes, or delete your browser votes to start a new blind session.</p>
+<div id="pairs-play">
 <div class="pick v-view" id="view" role="group" aria-label="Show"><button type="button" data-v="both" aria-pressed="true">Side by side</button><button type="button" data-v="a" aria-pressed="false">Design A</button><button type="button" data-v="b" aria-pressed="false">Design B</button></div>
 <div class="v-pair" id="pair" data-view="both"><figure data-side="a"><div class="stage" id="stage-a"></div><figcaption>A</figcaption></figure><figure data-side="b"><div class="stage" id="stage-b"></div><figcaption>B</figcaption></figure></div>
 <form id="pair-form"><div class="field why"><label for="why">Why? <span>Optional</span></label><input id="why" name="why" maxlength="240" autocomplete="off" enterkeyhint="done"></div>
 <div class="v-acts"><button class="btn" type="button" data-pick="a">A is better</button><button class="btn line" type="button" data-pick="tie">Too close to call</button><button class="btn" type="button" data-pick="b">B is better</button></div></form>
-</section>
-
-<section id="single" aria-labelledby="ask" hidden>
-<div class="v-one"><div class="stage" id="stage-one"></div>
-<form id="score-form" novalidate>${site.criteria.map(c => `<div class="rate"><label for="r-${c.id}">${esc(c.name)}</label><output for="r-${c.id}" id="o-${c.id}" aria-hidden="true"></output><p id="h-${c.id}">${esc(c.ask)}</p>
-<div class="blocks"><span aria-hidden="true">${[1, 2, 3, 4, 5].map(n => `<i>${n}</i>`).join('')}</span><input type="range" id="r-${c.id}" name="${c.id}" min="0" max="5" step="1" value="0" aria-describedby="h-${c.id}"></div></div>`).join('\n')}
-<div class="field"><label for="say">Note <span>Optional</span></label><textarea id="say" name="note" rows="2" maxlength="240"></textarea></div>
-<p class="err" id="score-err" role="alert"></p>
-<div class="v-next"><button class="btn" type="submit">Save and show the next one</button><button class="btn line" type="button" id="skip">Skip</button></div></form></div>
-</section>
-<p class="v-end" id="end" hidden><button class="link" type="button" id="finish">Finish and see who made them</button></p>
 </div>
+</section>
 
-<div id="done" hidden>
-<div class="v-head"><div><h1 id="done-title" tabindex="-1">Here’s who made them</h1><p>Your votes don’t count until you send them. <span id="agree"></span></p></div><a class="btn" data-send target="_blank" rel="noopener">Send with GitHub${icon('out')}</a></div>
-<ol class="reveal" id="reveal"></ol>
-<section class="send" aria-labelledby="send-title"><div><h2 id="send-title">Send your votes</h2><p>Scores go into a design’s average, and picks into its head-to-head record.</p>
-<p class="acts"><a class="btn" id="send" data-send target="_blank" rel="noopener">Send with GitHub${icon('out')}</a><button class="btn line" type="button" id="more"></button></p>
+<section id="results" class="v-results" aria-labelledby="res-title" hidden>
+<div class="v-res-head"><div><h2 id="res-title" tabindex="-1">Results, still blind</h2><p id="res-sub"></p></div>
+<div class="acts" id="res-acts"><button class="btn" type="button" id="res-reveal">Reveal &amp; send</button><a class="btn" data-send target="_blank" rel="noopener" hidden>Send with GitHub${icon('out')}</a><button class="btn line" type="button" id="copy-md">Copy Markdown table</button></div></div>
+
+<section class="send v-send" id="send-box" aria-labelledby="send-title" hidden>
+<div><h3 id="send-title">Send your votes</h3><p id="send-summary"></p>
+<p class="acts"><a class="btn" id="send" data-send target="_blank" rel="noopener">Send with GitHub${icon('out')}</a></p>
 <p class="hint" id="send-hint"></p></div>
 <div><h3>No GitHub account?</h3><p>Copy your votes and send them to whoever gave you this link. They can post them for you. Or sign up, it’s free.</p>
 <div class="field"><label for="name">Your name, shown with your votes <span>Optional</span></label><input id="name" name="name" maxlength="40" autocomplete="name"></div>
 <p class="acts"><span class="copy"><button class="btn line" type="button" command="--copy" commandfor="text">${icon('copy', ' a')}${icon('check', ' b')}Copy my votes</button><span class="tip" role="status"></span></span><button class="btn line" type="button" id="share" hidden>Share</button></p>
-<details><summary>See the text</summary><pre id="text" tabindex="0"></pre></details></div></section>
+<details><summary>See the text</summary><pre id="text" tabindex="0"></pre></details></div>
+</section>
+
+<div id="res-matrix"></div>
+<div id="res-picks"></div>
+<div id="res-table"></div>
 <p class="v-end"><button class="link" type="button" id="reset">Delete my votes from this browser</button></p>
+</section>
 </div>
-</div>`,
+</div>
+
+<dialog class="v-dlg" id="smoke-dlg" closedby="any" aria-labelledby="smoke-title">
+<h1 id="smoke-title">30-second smoke test</h1>
+<ol>
+<li>Replay the entrance: staggered, with no flash or jitter.</li>
+<li>Switch between Home, Approvals and People &amp; Hub.</li>
+<li>On Home, Review Pending should open Approvals filtered to Pending.</li>
+<li>Search Approvals for “Denver” or “REQ-202”.</li>
+<li>Approve a pending item. The tab count, nav badge and Home KPI should go from 3 to 2, and Undo should restore 3.</li>
+<li>Open a drawer, then close it with Esc and by clicking the backdrop.</li>
+<li>Filter People by Engineering, send a ping, and click a self-service tile.</li>
+</ol>
+<form method="dialog"><button class="btn" value="close" autofocus>Close</button></form>
+</dialog>`,
 });
 
 // Prompt -------------------------------------------------------------------------------------------------------------

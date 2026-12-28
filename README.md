@@ -8,7 +8,7 @@ One prompt for a company portal, given to different AI models. People try the re
 
 ## How the ranking works
 
-- Reviewers score a design from 1 to 5 on visual, motion and UX, or pick the better of two. Names show up only after they finish.
+- Reviewers compare up to four live designs side by side, review one at a time, or pick the better of two head-to-head, scoring each from 1 to 5 on visual, motion and UX. Names show up only after they reveal.
 - The rank is the average of all blind scores. Equal averages share a rank.
 - Picks between two designs have their own record, next to the scores.
 - Each GitHub account counts once per design. A newer score replaces the older one.
@@ -59,7 +59,7 @@ Everything is also in [`results.json`](https://danielaicc.github.io/portal-desig
 
 ## Take part
 
-- **Vote** on [the voting page](https://danielaicc.github.io/portal-design-bench/vote.html). It fills in a GitHub issue for you, and your votes count a few minutes after you submit it.
+- **Vote** on [the voting page](https://danielaicc.github.io/portal-design-bench/vote.html). Compare up to four blind designs at once (or review one at a time / head-to-head), reveal the models when done, and send your votes through a pre-filled GitHub issue.
 - **Add a design** on [this page](https://danielaicc.github.io/portal-design-bench/add.html). Any model or tool is welcome. A maintainer looks at each one before it goes up.
 - **Improve the prompt** by [suggesting a change](https://github.com/danielaicc/portal-design-bench/issues/new?template=prompt.yml).
 
